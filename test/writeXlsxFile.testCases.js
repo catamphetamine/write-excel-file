@@ -281,6 +281,46 @@ export default {
 		}
 	},
 
+	'auto-filter': {
+		args: () => [
+			data,
+			{
+				columns,
+				autoFilter: {
+					from: {
+						row: 1,
+						column: 1
+					},
+					to: {
+						row: 3,
+						column: 3
+					}
+				}
+			}
+		]
+	},
+
+	'auto-filter-with-sticky-row-and-merged-cells': {
+		args: () => [
+			data,
+			{
+				columns,
+				sheet: "Bob's Report",
+				stickyRowsCount: 1,
+				autoFilter: {
+					from: {
+						row: 1,
+						column: 1
+					},
+					to: {
+						row: 3,
+						column: 3
+					}
+				}
+			}
+		]
+	},
+
 	'sticky-row': {
 		args: () => [
 			data,
