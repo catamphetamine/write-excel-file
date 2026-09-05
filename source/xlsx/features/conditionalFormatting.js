@@ -114,6 +114,9 @@ function getConditionalFormattingRulesXml(conditionalFormattingRules) {
 			// ("2010") one that adds gradients, borders and negative-value bars.
 			// The extended flavor lives in an `<extLst/>` element and requires generating
 			// a GUID for every rule, so it's not implemented here.
+			if (!dataBar.color) {
+				throw new Error(`A "data bar" conditional formatting rule requires a \`color\`:\n${JSON.stringify(conditionalFormattingRule, null, 2)}`)
+			}
 			xml += `<cfRule type="dataBar" priority="${priority}">`
 			xml += '<dataBar'
 			if (dataBar.showValue === false) {

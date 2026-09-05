@@ -101,6 +101,12 @@ describe('conditionalFormatting: data bar', () => {
 		expect(sheetXml).to.include('priority="2"')
 	})
 
+	it('should reject a "dataBar" rule without a `color`', () => {
+		expect(() => generateXlsxFileContents(DATA, {
+			conditionalFormatting: [{ cellRange: CELL_RANGE, dataBar: {} }]
+		})).to.throw('requires a `color`')
+	})
+
 	it('should still reject a rule that is neither a "dataBar" nor a condition', () => {
 		expect(() => generateXlsxFileContents(DATA, {
 			conditionalFormatting: [{ cellRange: CELL_RANGE, style: { backgroundColor: '#ffcccc' } }]
