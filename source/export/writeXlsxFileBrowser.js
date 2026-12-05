@@ -2,8 +2,7 @@
 // just because it feels more correct to use it over the "sync" one
 // because it isn't supposed to ever freeze the "main thread" (GUI).
 //
-// import { generateXlsxFileSync } from './writeXlsxFileUniversal.js'
-import { generateXlsxFileAsync } from './writeXlsxFileUniversal.js'
+import { generateXlsxFileSync, generateXlsxFileAsync } from './writeXlsxFileUniversal.js'
 
 import convertFileContentToUint8Array from './convertFileContentToUint8ArrayBrowser.js'
 import convertArrayBufferToXlsxBlob from './convertArrayBufferToXlsxBlob.js'
@@ -20,7 +19,9 @@ import downloadBlob from './downloadBlob.js'
  * @returns {object} Returns an object with `async` methods: `toBlob()`, `toFile(fileName)`.
  */
 export default function writeXlsxFile(arg1, arg2, arg3) {
-  const createBlob = () => generateXlsxFileAsync(arg1, arg2, arg3, convertFileContentToUint8Array).then(convertArrayBufferToXlsxBlob)
+  const dontUseWorkers = arg2 && arg2.worker === false || arg3 && arg3.worker === false
+
+  const createBlob = () => (dontUseWorkers ? generateXlsxFileSync : generateXlsxFileAsync)(arg1, arg2, arg3, convertFileContentToUint8Array).then(convertArrayBufferToXlsxBlob)
 
   return {
     toBlob: createBlob,

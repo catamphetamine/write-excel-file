@@ -1,5 +1,18 @@
-4.1.2 / 10.06.2026
+
+
+4.1.3 / 05.12.2026
 ==================
+
+* Added `worker: true/false` option. It allows disabling workers in case there's an issue with them.
+
+4.1.2 / 05.12.2026
+==================
+
+* (TypeScript) Fixed the `Value` type.
+
+* Added `.toArrayBuffer()` method in `/universal` export.
+
+* Added `/universal-single-thread` export. Same as `/universal` but doesn't use workers.
 
 * Merged a fix suggested by [
 Kjetil Klaussen](https://gitlab.com/kjetil.klaussen) in a [pull request](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/10), and by [Marcus Nygren](https://gitlab.com/MarcusNygren95) in an [issue](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/118). It fixes incorrect output in case when a cell contains text that is equal to a javascript object prototype's property name, such as `"toString"` or `"constructor"`.

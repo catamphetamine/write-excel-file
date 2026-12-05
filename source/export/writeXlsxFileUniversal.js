@@ -30,7 +30,9 @@ export default function writeXlsxFile(arg1, arg2, arg3) {
  * @returns {object} Returns an object with `async` methods: `toArrayBuffer()`, `toBlob()`.
  */
 export function writeXlsxFile_(isSingleThread, arg1, arg2, arg3) {
-	const createArrayBuffer = () => (isSingleThread ? generateXlsxFileSync : generateXlsxFileAsync)(arg1, arg2, arg3, convertFileContentToUint8Array)
+  const dontUseWorkers = arg2 && arg2.worker === false || arg3 && arg3.worker === false
+
+	const createArrayBuffer = () => (isSingleThread ? generateXlsxFileSync : (dontUseWorkers ? generateXlsxFileSync : generateXlsxFileAsync))(arg1, arg2, arg3, convertFileContentToUint8Array)
 
 	return {
 		toArrayBuffer: createArrayBuffer,
