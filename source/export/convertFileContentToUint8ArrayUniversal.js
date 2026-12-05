@@ -3,17 +3,19 @@
 
 /**
  * Converts file content to a `Uint8Array`.
- * @param {Blob} fileContent
+ * @param {(ArrayBuffer|Blob)} fileContent
  * @returns {Promise<Uint8Array>}
  */
 export default function convertFileContentToUint8Array(fileContent) {
 	if (fileContent instanceof Blob) {
-		return blobToUint8Array(fileContent)
+		return fileContent.arrayBuffer().then(arrayBufferToUint8Array)
 	}
-	throw new Error('Unsupported file content type. Expected a `Blob`')
+	if (fileContent instanceof ArrayBuffer) {
+		return Promise.resolve(arrayBufferToUint8Array(fileContent))
+	}
+	throw new Error('Unsupported file content type. Expected: `ArrayBuffer` or `Blob`')
 }
 
-function blobToUint8Array(blob) {
-	return blob.arrayBuffer()
-		.then(arrayBuffer => new Uint8Array(arrayBuffer))
+function arrayBufferToUint8Array(arrayBuffer) {
+	return new Uint8Array(arrayBuffer)
 }

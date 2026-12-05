@@ -44,7 +44,7 @@ export default function findElementsNonRecursive_(xml, { tagName, stopAfterFirst
 			const closingTagPosition = findClosingTagPosition(xml, result.openingTagEndIndex + 1, openingTagName)
 			if (!closingTagPosition) {
 				// `xml` is supposed to be "valid XML", so such situation isn't supposed to be possible.
-				throw new Error(`Invalid XML: opening tag was found but closing tag was not: </${openingTagName}>`)
+				throw new Error(`Invalid XML: No closing tag: </${openingTagName}>`)
 			}
 			result.closingTagStartIndex = closingTagPosition[0]
 			result.closingTagEndIndex = closingTagPosition[1]

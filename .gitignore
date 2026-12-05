@@ -20,3 +20,4 @@ npm-debug.log
 *.sublime-workspace
 
 /test-output
+/test/benchmark/*.xlsx

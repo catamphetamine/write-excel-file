@@ -10,6 +10,9 @@ import writeXlsxFileNodeCommonJs, { getSheetData as getSheetDataNodeCommonJs } f
 import writeXlsxFileUniversal, { getSheetData as getSheetDataUniversal } from '../../universal/index.js'
 import writeXlsxFileUniversalCommonJs, { getSheetData as getSheetDataUniversalCommonJs } from '../../universal/index.cjs'
 
+import writeXlsxFileUniversalSingleThread, { getSheetData as getSheetDataUniversalSingleThread } from '../../universal-single-thread/index.js'
+import writeXlsxFileUniversalSingleThreadCommonJs, { getSheetData as getSheetDataUniversalSingleThreadCommonJs } from '../../universal-single-thread/index.cjs'
+
 describe('/browser', () => {
 	it('should export ESM', () => {
 		expect(writeXlsxFileBrowser).to.be.a('function')
@@ -43,5 +46,17 @@ describe('/universal', () => {
 	it(`should export CommonJS`, () => {
 		expect(writeXlsxFileUniversalCommonJs).to.be.a('function')
 		expect(getSheetDataUniversalCommonJs).to.be.a('function')
+	})
+})
+
+describe('/universal-single-thread', () => {
+	it('should export ESM', () => {
+		expect(writeXlsxFileUniversalSingleThread).to.be.a('function')
+		expect(getSheetDataUniversalSingleThread).to.be.a('function')
+	})
+
+	it(`should export CommonJS`, () => {
+		expect(writeXlsxFileUniversalSingleThreadCommonJs).to.be.a('function')
+		expect(getSheetDataUniversalSingleThreadCommonJs).to.be.a('function')
 	})
 })

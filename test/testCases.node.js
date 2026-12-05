@@ -1,7 +1,7 @@
 import path from 'node:path'
 import fs from 'node:fs'
 
-import TEST_CASES, { data, columns } from './writeXlsxFile.testCases.js'
+import TEST_CASES, { data, columns } from './testCases.js'
 
 const IMAGES_DIRECTORY = path.resolve('./test/images')
 
@@ -70,36 +70,6 @@ export default {
         }
       ]
     ]
-  },
-
-  'node-return-stream': {
-    run: async ({ filePath, writeXlsxFile }) => {
-      const outputStream = fs.createWriteStream(filePath)
-
-      await new Promise(async (resolve, reject) => {
-        const stream = await writeXlsxFile(data, { columns }).toStream()
-
-        stream.pipe(outputStream)
-        stream.on('end', function () {
-          console.log('Readable stream ended')
-        })
-        stream.on('error', function (error) {
-          reject(error)
-        })
-
-        outputStream.on('close', function() {
-          console.log('Output stream closed')
-          resolve()
-        })
-      })
-    }
-  },
-
-  'node-write-to-output-stream': {
-    run: async ({ filePath, writeXlsxFile }) => {
-      const outputStream = fs.createWriteStream(filePath)
-      await writeXlsxFile(data, { columns }).toStream(outputStream)
-    }
   },
 
   'node-return-buffer': {

@@ -42,7 +42,7 @@ export default function getAlignmentXml({
 //
 function validateTextRotation(textRotation) {
   if (!(textRotation >= -90 && textRotation <= 90)) {
-    throw new Error(`Unsupported text rotation angle: ${textRotation}. Values from -90 to 90 are supported.`);
+    throw new Error(`Invalid text rotation angle: ${textRotation}. Must be -90 to 90`);
   }
   return textRotation
 }

@@ -4,6 +4,7 @@ import zipToArrayBuffer from '../zip/zipToArrayBuffer.js'
 import zipToArrayBufferSync from '../zip/zipToArrayBufferSync.js'
 
 import convertFilesContentToUint8Arrays from './convertFilesContentToUint8Arrays.js'
+import convertArrayBufferToXlsxBlob from './convertArrayBufferToXlsxBlob.js'
 import generateXlsxFileContents from '../xlsx/generateXlsxFileContents.js'
 
 // This function doesn't use `async`/`await` in order to avoid adding `@babel/runtime` to `dependencies`.
@@ -14,64 +15,65 @@ import generateXlsxFileContents from '../xlsx/generateXlsxFileContents.js'
  * @param {SheetData|Object[]|Sheet[]} arg1
  * @param {object} arg2 — If `arg1` is `SheetData`, `arg2` is `SheetOptions` and `arg3` is `Options`. If `arg1` is `Sheet[]`, `arg2` is `Options`.
  * @param {object} [arg3] — If `arg1` is `SheetData`, `arg2` is `SheetOptions` and `arg3` is `Options`. If `arg1` is `Sheet[]`, `arg2` is `Options`.
- * @returns {object} Returns an object with `async` methods: `toBlob()`.
+ * @returns {object} Returns an object with `async` methods: `toArrayBuffer()`, `toBlob()`.
  */
 export default function writeXlsxFile(arg1, arg2, arg3) {
+	return writeXlsxFile_(false, arg1, arg2, arg3)
+}
+
+/**
+ * Creates an `*.xlsx` file, with multi-threading by default.
+ * @param {boolean} [isSingleThread]
+ * @param {SheetData|Object[]|Sheet[]} arg1
+ * @param {object} arg2 — If `arg1` is `SheetData`, `arg2` is `SheetOptions` and `arg3` is `Options`. If `arg1` is `Sheet[]`, `arg2` is `Options`.
+ * @param {object} [arg3] — If `arg1` is `SheetData`, `arg2` is `SheetOptions` and `arg3` is `Options`. If `arg1` is `Sheet[]`, `arg2` is `Options`.
+ * @returns {object} Returns an object with `async` methods: `toArrayBuffer()`, `toBlob()`.
+ */
+export function writeXlsxFile_(isSingleThread, arg1, arg2, arg3) {
+	const createArrayBuffer = () => (isSingleThread ? generateXlsxFileSync : generateXlsxFileAsync)(arg1, arg2, arg3, convertFileContentToUint8Array)
+
 	return {
+		toArrayBuffer: createArrayBuffer,
+
 		toBlob() {
-			return generateXlsxFileAsync(arg1, arg2, arg3, convertFileContentToUint8Array)
+			return createArrayBuffer().then(convertArrayBufferToXlsxBlob)
 		}
 	}
 }
 
 /**
- * @return {Promise<Blob>}
+ * @return {Promise<ArrayBuffer>}
  */
 function generateXlsxFile(
 	arg1,
 	arg2,
 	arg3,
 	convertFileContentToUint8Array,
-	createZipArchiveAsArrayBuffer,
-	isAsyncZip
+	createZipArchiveAsArrayBuffer
 ) {
-	// Generate the sub-files inside the `.xlsx` file.
-	const files = generateXlsxFileContents(arg1, arg2, arg3)
-
-	// Convert files' content to `Uint8Array`s.
-	return convertFilesContentToUint8Arrays(files, convertFileContentToUint8Array).then((files) => {
-		// Create a `.zip` archive from the files.
+	return convertFilesContentToUint8Arrays(
+		// Generate the files inside the `.xlsx` file.
+		generateXlsxFileContents(arg1, arg2, arg3),
+		convertFileContentToUint8Array
+	).then(
+		// Create a `.zip` archive with the files.
 		// An `.xlsx` file is just a `.zip` archive with an `.xlsx` file extension.
-		// `result` is either `Uint8Array` or `Promise<Uint8Array>`
-		const result = createZipArchiveAsArrayBuffer(files)
-		// Return a `Blob` with the `.zip` archive data.
-		if (isAsyncZip) {
-			return result.then(result => convertArrayBufferToBlob(result))
-		} else {
-			return convertArrayBufferToBlob(result)
-		}
-	})
-}
-
-// Converts `ArrayBuffer` to `Blob`.
-function convertArrayBufferToBlob(arrayBuffer) {
-	return new Blob([arrayBuffer], {
-		type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-	})
+		createZipArchiveAsArrayBuffer
+	)
 }
 
 /**
  * Generates an *.xlsx file "synchronously".
- * @return {Promise<Blob>}
+ * @return {Promise<ArrayBuffer>}
  */
 export function generateXlsxFileSync(arg1, arg2, arg3, convertFileContentToUint8Array) {
-	return generateXlsxFile(arg1, arg2, arg3, convertFileContentToUint8Array, zipToArrayBufferSync, false)
+	return generateXlsxFile(arg1, arg2, arg3, convertFileContentToUint8Array, zipToArrayBufferSync)
 }
 
 /**
  * Generates an *.xlsx file "asynchronously".
- * @return {Promise<Blob>}
+ * @return {Promise<ArrayBuffer>}
  */
 export function generateXlsxFileAsync(arg1, arg2, arg3, convertFileContentToUint8Array) {
-	return generateXlsxFile(arg1, arg2, arg3, convertFileContentToUint8Array, zipToArrayBuffer, true)
+	return generateXlsxFile(arg1, arg2, arg3, convertFileContentToUint8Array, zipToArrayBuffer)
 }

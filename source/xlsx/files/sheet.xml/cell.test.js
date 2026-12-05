@@ -9,7 +9,7 @@ describe('generateCell()', () => {
   describe('Create a cell of type Sting', () => {
     it('should throw if invalid type was supplied', () => {
       expect(() => generateCell(0, 0, 'Test', 'Unsupported'))
-        .to.throw('Unknown type: Unsupported')
+        .to.throw('Invalid cell type in row 1 colum 1: Unsupported')
     })
 
     it('should create a cell', () => {

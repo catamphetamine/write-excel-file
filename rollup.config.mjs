@@ -33,9 +33,10 @@ export default [
 
   // Test cases.
   {
-    input: './test/writeXlsxFile.testCases.js',
+    input: './test/testCases.js',
     plugins: [
       json(),
+      terser(),
       nodeResolve({
         browser: true
       }),

@@ -32,6 +32,7 @@ export default function writeXlsxFile(arg1, arg2, arg3) {
 	}
 
 	return {
+		// `Buffer` is an `ArrayBufferView`.
 		toBuffer() {
 			return createReadableStream().then(convertStreamToBuffer)
 		},

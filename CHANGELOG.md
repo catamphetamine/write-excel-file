@@ -1,3 +1,20 @@
+4.1.2 / 10.06.2026
+==================
+
+* Merged a fix suggested by [
+Kjetil Klaussen](https://gitlab.com/kjetil.klaussen) in a [pull request](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/10), and by [Marcus Nygren](https://gitlab.com/MarcusNygren95) in an [issue](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/118). It fixes incorrect output in case when a cell contains text that is equal to a javascript object prototype's property name, such as `"toString"` or `"constructor"`.
+
+* Merged a [fix](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/9) by [Benjamin Menant](https://gitlab.com/_bmenant). It fixes the TypeScript of `/node` export's `.toStream()` method.
+
+* Previously, when specifying `columns` array, each element of it had to specify a `cell()` function. Now it supports a slightly simpler syntax: instead of specifying a `cell()` function, one could specify a `value()` function and an optional `type` property. See the readme for more details.
+
+* It now emits an optional `<dimension/>` element in `sheet{id}.xml` files. This element is purely performance-advisory and doesn't really have any observable side effects.
+
+* Added `transformElementContent()` function in custom "feature" API.
+  * Currently, it only supports the following files:
+    * `xl/worksheets/sheet{id}.xml`
+    * `xl/workbook.xml`
+
 4.1.0 / 07.06.2026
 ==================
 

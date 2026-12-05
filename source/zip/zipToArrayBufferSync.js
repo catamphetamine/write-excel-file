@@ -22,5 +22,9 @@ import { zipSync } from 'fflate'
  */
 export default function zipToArrayBufferSync(files) {
 	const uint8Array = zipSync(files)
+	// `fflate` is written in an environment-agnostic way
+	// so it doesn't use Node.js's `Buffer` class, which means
+	// that accessing `.buffer` property is fine and doesn't come
+	// with any unexpected quirks like "shared buffer".
 	return uint8Array.buffer
 }

@@ -1,0 +1,27 @@
+import getCellAddress from '../../helpers/getCellAddress.js'
+
+// A `<dimension/>` should be included in `sheet{id}.xml` files
+// when the sheet bounds can be calculated upfront.
+//
+// A `<dimension/>` element is convenient for `.xlsx` file readers.
+// Many lightweight parsers, data importers (like Pandas, Polars, or BI tools),
+// and previewers read `<dimension ref="A1:Z100"/>` at the top of a `sheet{id}.xml` file
+// to immediately allocate data structures or display row/column counts.
+//
+export default function generateDimension(tag, sheetData) {
+	const [rowCount, columnCount] = getDimensions(sheetData)
+	return `<dimension ref="${getCellAddress(0, 0)}:${getCellAddress(rowCount - 1, columnCount - 1)}"/>`
+}
+
+function getDimensions(sheetData) {
+	const rowCount = sheetData.length
+	let columnCount = 0
+	let rowIndex = 0
+	while (rowIndex < rowCount) {
+		if (columnCount < sheetData[rowIndex].length) {
+			columnCount = sheetData[rowIndex].length
+		}
+		rowIndex++
+	}
+	return [rowCount, columnCount]
+}

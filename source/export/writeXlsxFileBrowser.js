@@ -6,6 +6,7 @@
 import { generateXlsxFileAsync } from './writeXlsxFileUniversal.js'
 
 import convertFileContentToUint8Array from './convertFileContentToUint8ArrayBrowser.js'
+import convertArrayBufferToXlsxBlob from './convertArrayBufferToXlsxBlob.js'
 import downloadBlob from './downloadBlob.js'
 
 // This function doesn't use `async`/`await` in order to avoid adding `@babel/runtime` to `dependencies`.
@@ -19,14 +20,10 @@ import downloadBlob from './downloadBlob.js'
  * @returns {object} Returns an object with `async` methods: `toBlob()`, `toFile(fileName)`.
  */
 export default function writeXlsxFile(arg1, arg2, arg3) {
-  const createBlob = () => {
-    return generateXlsxFileAsync(arg1, arg2, arg3, convertFileContentToUint8Array)
-  }
+  const createBlob = () => generateXlsxFileAsync(arg1, arg2, arg3, convertFileContentToUint8Array).then(convertArrayBufferToXlsxBlob)
 
   return {
-    toBlob() {
-      return createBlob()
-    },
+    toBlob: createBlob,
 
     toFile(fileName) {
       return createBlob().then((blob) => {
@@ -34,6 +31,4 @@ export default function writeXlsxFile(arg1, arg2, arg3) {
       })
     }
   }
-
-
 }

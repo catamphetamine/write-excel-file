@@ -82,7 +82,7 @@ describe('processMergedCells()', () => {
           { value: '3' }
         ]
       ], [])
-    }).to.throw('Cell at row 1 and column 2')
+    }).to.throw('Cell in row 1 column 2')
   })
 
   it('should validate overlapping cells when using `columnSpan`', () => {
@@ -94,7 +94,7 @@ describe('processMergedCells()', () => {
           { value: '3' }
         ]
       ], [])
-    }).to.throw('Cell at row 1 and column 2')
+    }).to.throw('Cell in row 1 column 2')
   })
 
   it('should validate overlapping cells when using `rowSpan`', () => {
@@ -109,7 +109,7 @@ describe('processMergedCells()', () => {
           { value: '2.2' }
         ]
       ], [])
-    }).to.throw('Cell at row 2 and column 1')
+    }).to.throw('Cell in row 2 column 1')
   })
 
   it('should validate overlapping cells when using `columnSpan` and `rowSpan`', () => {
@@ -131,7 +131,7 @@ describe('processMergedCells()', () => {
           { value: '3.3' }
         ]
       ], [])
-    }).to.throw('Cell at row 2 and column 2')
+    }).to.throw('Cell in row 2 column 2')
 
     expect(() => {
       processMergedCells([
@@ -151,7 +151,7 @@ describe('processMergedCells()', () => {
           { value: '3.3' }
         ]
       ], [])
-    }).to.throw('Cell at row 3 and column 1')
+    }).to.throw('Cell in row 3 column 1')
   })
 
   it('should copy styles to hidden cells in case of groups of merged cells', () => {

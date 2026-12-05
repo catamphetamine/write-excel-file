@@ -23,7 +23,16 @@ export default function generateCell(
     }
   }
 
+  // Cell coordinates text is used in error messages.
+  const getCellCoordinatesInfo = () => ` in row ${rowIndex + 1} colum ${index + 1}`
+
+  // This function is used to throw an error when an invalid cell `type` is specified in sheet data.
+  const throwInvalidCellTypeError = (type) => {
+    throw new Error(`Invalid cell type${getCellCoordinatesInfo()}: ${type && type.name || type}`)
+  }
+
   const cellAttributes = {
+    // Cell address. Example: "A1", "B2", etc.
     r: getCellAddress(rowIndex, index)
   }
 
@@ -42,11 +51,11 @@ export default function generateCell(
 
   // Validate date format.
   if (type === Date && cellStyleId === undefined) {
-    throw new Error(`No \`format\` was specified for a \`Date\` value in a cell in row ${rowIndex + 1} column ${index + 1}. Either specify a \`format\` for this cell or specify a default global one by passing \`dateFormat\` option to \`writeXlsxFile()\` function`)
+    throw new Error(`No \`format\` for \`Date\`${getCellCoordinatesInfo()}. Perhaps set a global \`dateFormat\``)
   }
 
-  const valueTextContent = getValueTextContent(type, value, findOrCreateSharedString)
-  const typeAttribute = getTypeAttribute(type)
+  const valueTextContent = getValueTextContent(type, value, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError)
+  const typeAttribute = getTypeAttribute(type, throwInvalidCellTypeError)
 
   // The default value for `t` is `"n"` (a number or a date).
   if (typeAttribute) {
@@ -60,7 +69,7 @@ export default function generateCell(
   return tag('c', cellAttributes, cellXml, index)
 }
 
-function getTypeAttribute(type) {
+function getTypeAttribute(type, throwInvalidCellTypeError) {
   // Available Excel cell types:
   // https://github.com/SheetJS/sheetjs/blob/19620da30be2a7d7b9801938a0b9b1fd3c4c4b00/docbits/52_datatype.md
   //
@@ -92,11 +101,15 @@ function getTypeAttribute(type) {
       return
 
     default:
-      throw new Error(`Unknown type: ${type && type.name || type}`)
+      throwInvalidCellTypeError(type)
   }
 }
 
-function getValueTextContent(type, value, findOrCreateSharedString) {
+function getValueTextContent(type, value, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError) {
+  const throwInvalidCellValueTypeError = (expected) => {
+    throw new Error(`Invalid cell value${getCellCoordinatesInfo()}: ${value}. Expected a ${expected}`)
+  }
+
   // Available Excel cell types:
   // https://github.com/SheetJS/sheetjs/blob/19620da30be2a7d7b9801938a0b9b1fd3c4c4b00/docbits/52_datatype.md
   //
@@ -105,39 +118,39 @@ function getValueTextContent(type, value, findOrCreateSharedString) {
   //
   switch (type) {
     case String:
-      if (typeof value !== 'string') {
-        throw new Error(`Invalid cell value: ${value}. Expected a string`)
+      if (typeof value === 'string') {
+        return findOrCreateSharedString(value)
       }
-      return findOrCreateSharedString(value)
+      throwInvalidCellValueTypeError('string')
 
     case Number:
-      if (typeof value !== 'number') {
-        throw new Error(`Invalid cell value: ${value}. Expected a number`)
+      if (typeof value === 'number') {
+        return String(value)
       }
-      return String(value)
+      throwInvalidCellValueTypeError('number')
 
     case Date:
-      if (!(value instanceof Date)) {
-        throw new Error(`Invalid cell value: ${value}. Expected a Date`)
+      if (value instanceof Date) {
+        // "d" type doesn't seem to work.
+        // return value.toISOString()
+        return String(convertDateToSerialNumber(value))
       }
-      // "d" type doesn't seem to work.
-      // return value.toISOString()
-      return String(convertDateToSerialNumber(value))
+      throwInvalidCellValueTypeError('Date')
 
     case Boolean:
-      if (typeof value !== 'boolean') {
-        throw new Error(`Invalid cell value: ${value}. Expected a boolean`)
+      if (typeof value === 'boolean') {
+        return value ? '1' : '0'
       }
-      return value ? '1' : '0'
+      throwInvalidCellValueTypeError('boolean')
 
     case 'Formula':
-      if (typeof value !== 'string') {
-        throw new Error(`Invalid cell value: ${value}. Expected a string`)
+      if (typeof value === 'string') {
+        return sanitizeTextContent(value)
       }
-      return sanitizeTextContent(value)
+      throwInvalidCellValueTypeError('string')
 
     default:
-      throw new Error(`Unknown type: ${type && type.name || type}`)
+      throwInvalidCellTypeError(type)
   }
 }
 
@@ -145,8 +158,12 @@ const TAG_BRACKET_LEFT_REGEXP = /</g
 
 function getOpeningAndClosingTags(type) {
   const openingTags = getOpeningTags(type)
-  const closingTags = openingTags.replace(TAG_BRACKET_LEFT_REGEXP, '</')
-  return [openingTags, closingTags]
+  return [
+    // Opening tags.
+    openingTags,
+    // Closing tags.
+    openingTags.replace(TAG_BRACKET_LEFT_REGEXP, '</')
+  ]
 }
 
 function getOpeningTags(type) {

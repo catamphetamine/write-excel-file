@@ -102,7 +102,7 @@ function processSpanningCells(sheetData, rowIndex, columnIndex, columnSpan, rowS
 			if (i > rowIndex || j > columnIndex) {
 				// Validate that all hidden cells are `null` or `undefined`.
 				if (cell !== null && cell !== undefined) {
-					throw new Error(`[write-excel-file] When using \`columnSpan\` or \`rowSpan\` parameters, all hidden overlapped cells should be represented by \`null\`s or \`undefined\`s. Cell at row ${rowIndex + 1} and column ${columnIndex + 1} is configured with \`columnSpan\` ${columnSpan} and \`rowSpan\` ${rowSpan}. Cell at row ${i + 1} and column ${j + 1} is neither \`null\` nor \`undefined\`: ${JSON.stringify(cell)}`)
+					throw new Error(`When a cell has \`columnSpan\` or \`rowSpan\`, any overshadowed cells must be \`null\` or \`undefined\`. Cell in row ${rowIndex + 1} column ${columnIndex + 1} has \`columnSpan\` ${columnSpan} and \`rowSpan\` ${rowSpan}. Cell in row ${i + 1} column ${j + 1} is neither \`null\` nor \`undefined\`: ${JSON.stringify(cell)}`)
 				}
 				// Apply the style from the original cell to this `null` cell.
 				// https://gitlab.com/catamphetamine/write-excel-file/-/issues/43

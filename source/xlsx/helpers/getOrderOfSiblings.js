@@ -3,7 +3,7 @@ import ORDER_OF_SIBLINGS from './orderOfSiblings.js'
 /**
  * Returns the order of siblings in a given `.xml` file inside given parent tag(s).
  * @param {string} fileName
- * @param {string[]} parentTagNames
+ * @param {string[]} parentTagNames — Parent element tag names, from top to bottom.
  * @returns {string[]}
  */
 export default function getOrderOfSiblings(fileName, ...parentTagNames) {
@@ -15,7 +15,7 @@ export default function getOrderOfSiblings(fileName, ...parentTagNames) {
 	}
 
 	if (parentTagNames.length === 0) {
-		throw new Error('At least one parent element tag name is required')
+		throw new Error('Parent element tag name(s) required')
 	}
 
 	for (const tagName of parentTagNames) {

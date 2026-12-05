@@ -18,7 +18,8 @@ export function getChildElements(xml: string, enclosingElement: FoundElement): F
 export function getOpeningTagMarkup(tagName: string, attributes?: Attributes): string;
 export function getClosingTagMarkup(tagName: string): string;
 export function getSelfClosingTagMarkup(tagName: string, attributes?: Attributes): string;
-export function insertElementMarkupAccordingToOrderOfSiblings(xml: string, elementMarkup: string, orderOfElements: string[], ...parentElementTagNames: string[]): string;
+export function insertElementMarkupAccordingToOrderOfSiblings(xml: string, elementMarkup: string, orderOfSiblings: string[], ...parentElementTagNames: string[]): string;
+export function insertElementMarkupAccordingToOrderOfSiblings(xml: string, fileName: OrderOfSiblingsFileName, ...parentElementTagNamesAndElementMarkup: string[]): string;
 export function replaceElement(xml: string, element: FoundElement, markup: string): string;
 export function getMarkupInsideElement(xml: string, element: FoundElement): string;
 export function setMarkupInsideElement(xml: string, element: FoundElement, markup: string): string;

@@ -12,7 +12,10 @@ export default function getSheetData(objects, columns) {
 
 	return (headerRow ? [headerRow] : []).concat(
 		objects.map((object, objectIndex) => columns.map(
-			({ cell }) => cell(object, objectIndex)
+			({ cell, value, type }) =>
+				cell
+					? cell(object, objectIndex)
+					: { type, value: value(object, objectIndex) }
 		))
 	)
 }

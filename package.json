@@ -1,6 +1,6 @@
 {
   "name": "write-excel-file",
-  "version": "4.1.1",
+  "version": "4.1.2",
   "description": "Write simple `*.xlsx` files in a browser or Node.js",
   "type": "module",
   "exports": {
@@ -19,6 +19,11 @@
       "import": "./universal/index.js",
       "require": "./universal/index.cjs"
     },
+    "./universal-single-thread": {
+      "types": "./universal-single-thread/index.d.ts",
+      "import": "./universal-single-thread/index.js",
+      "require": "./universal-single-thread/index.cjs"
+    },
     "./utility": {
       "types": "./utility/index.d.ts",
       "import": "./utility/index.js",
@@ -28,10 +33,15 @@
   },
   "sideEffects": false,
   "scripts": {
-    "test": "mocha --bail \"source/**/*.test.js\" \"test/*.test.js\" \"test/!(exports)/**/*.test.js\"",
+    "test": "mocha --bail \"source/**/*.test.js\" \"test/!(testCases.browser).test.js\" \"test/!(exports|benchmark|benchmark-zipToStream)/**/*.test.js\"",
+    "test:browser:install": "playwright install",
+    "test:browser:run": "web-test-runner \"test/testCases.browser.test.js\" --node-resolve --playwright --browsers chromium firefox --concurrency 1 --debug",
+    "test:browser": "npm-run-all test:browser:install test:browser:run",
     "test:exports": "mocha --bail \"test/exports/**/*.test.js\"",
     "test-coverage": "istanbul cover -x \"commonjs/**\" -x \"modules/**\" -x \"*.test.js\" node_modules/mocha/bin/_mocha -- --compilers js:babel-core/register --colors --reporter dot --require ./test/setup.js \"./{,!(node_modules|commonjs|modules)/**/}*.test.js\" --recursive",
     "test-travis": "istanbul cover -x \"commonjs/**\" -x \"modules/**\" -x \"*.test.js\" node_modules/mocha/bin/_mocha --report lcovonly -- --compilers js:babel-core/register --colors --reporter spec --require ./test/setup.js \"./{,!(node_modules|commonjs|modules)/**/}*.test.js\" --recursive",
+    "test:benchmark": "mocha --bail \"test/benchmark/**/*.test.js\"",
+    "test:benchmark:zipToStream": "mocha --bail \"test/benchmark-zipToStream/**/*.test.js\"",
     "build:clean": "rimraf ./commonjs ./modules",
     "build:commonjs": "npm-run-all build:commonjs:modules build:commonjs:package.json",
     "build:commonjs:package.json": "node build-scripts/create-commonjs-package-json.js",
@@ -39,12 +49,13 @@
     "build:esm": "cross-env BABEL_ENV=esm babel ./source --out-dir ./modules --source-maps",
     "build:bundle": "rollup --config rollup.config.mjs",
     "build": "npm-run-all build:clean build:commonjs build:esm build:bundle",
-    "prepublishOnly": "npm-run-all build test test:exports"
+    "prepublishOnly": "npm-run-all build test test:exports test:browser"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "archiver-node": "^8.0.9",
     "fflate": "^0.8.2"
   },
   "devDependencies": {
@@ -58,6 +69,8 @@
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-terser": "^0.4.4",
+    "@web/test-runner": "^1.0.1",
+    "@web/test-runner-playwright": "^1.0.1",
     "chai": "^5.2.0",
     "core-js": "^3.40.0",
     "cross-env": "^7.0.3",

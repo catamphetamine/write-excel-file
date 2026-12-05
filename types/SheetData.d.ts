@@ -3,41 +3,52 @@ import type { CellStyleProperties } from './CellStyleProperties.d.js'
 // Some users have requested exporting `Value` type.
 // https://gitlab.com/catamphetamine/write-excel-file/-/issues/30
 export type Value =
-	String |
-	Date |
-	Number |
-	Boolean;
+	| string
+	| number
+	| boolean
+	| Date
 
-// A way to define a `type = String` or `type = Number` variable in TypeScript
-// is by defining it as `type: StringConstructor` or `type: NumberConstructor`.
+type Type =
+	| StringConstructor
+	| NumberConstructor
+	| BooleanConstructor
+	| DateConstructor
+	| 'Formula'
+
+// When there's a property whose value is `String` or `Number`, in TypeScript
+// it should be defined `type: StringConstructor` or `type: NumberConstructor`.
 // https://gitlab.com/catamphetamine/write-excel-file/-/issues/4#note_715204034
 // https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
-type Constructor<ValueType> =
-	ValueType extends String
-		? StringConstructor
-		: ValueType extends Date
-			? DateConstructor
-			: ValueType extends Number
-				? NumberConstructor
-				: ValueType extends Boolean
-					? BooleanConstructor
+export type TypeForValue<Value> =
+	Value extends string
+		? StringConstructor | 'Formula'
+		: Value extends number
+			? NumberConstructor
+			: Value extends boolean
+				? BooleanConstructor
+				: Value extends Date
+					? DateConstructor
 					: never;
-
-export type CellType<Value> = Constructor<Value> | 'Formula';
 
 export interface CellProperties extends CellStyleProperties {
 	// Data output format (for numbers or dates or strings).
 	format?: string;
 }
 
-interface CellObjectOfType<Value> extends CellProperties {
+interface CellValueAndTypeForValueType<Value> {
 	// Cell value.
 	value?: Value;
 	// Cell value type.
-	type?: CellType<Value>;
+	type?: TypeForValue<Value>;
 }
 
-export interface CellObject extends CellObjectOfType<Value> {}
+interface CellObjectForValueType<Value> extends CellValueAndTypeForValueType<Value>, CellProperties {}
+
+export type CellObject =
+	| CellObjectForValueType<string>
+	| CellObjectForValueType<number>
+	| CellObjectForValueType<boolean>
+	| CellObjectForValueType<Date>
 
 export type Cell = CellObject | Value | null | undefined;
 export type Row = Cell[];

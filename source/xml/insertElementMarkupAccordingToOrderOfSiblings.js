@@ -3,6 +3,7 @@ import { getOpeningTagRegExpPattern } from './findElementsNonRecursive_.js'
 import appendMarkupInsideElement from './appendMarkupInsideElement.js'
 import getChildElements from './getChildElements.js'
 import prependMarkupInsideElement from './prependMarkupInsideElement.js'
+import getOrderOfSiblings from '../xlsx/helpers/getOrderOfSiblings.js'
 
 export default function insertElementMarkupAccordingToOrderOfSiblings(
 	xml,
@@ -10,12 +11,27 @@ export default function insertElementMarkupAccordingToOrderOfSiblings(
 	orderOfSiblings,
 	...parentElementTagNames
 ) {
-	if (parentElementTagNames.length === 0) {
-		throw new Error('At least one parent element tag name is required')
+	// If a developer passes the `.xml` file name,
+	// the order of siblings can be derived from it
+	// automatically using `getOrderOfSiblings()` function.
+	if (typeof orderOfSiblings === 'string') {
+		const fileName = elementMarkup
+		const topParentElementTagName = orderOfSiblings
+		elementMarkup = parentElementTagNames.pop()
+		// `parentElementTagNames` are from top to bottom.
+		parentElementTagNames.unshift(topParentElementTagName)
+		orderOfSiblings = getOrderOfSiblings(fileName, ...parentElementTagNames)
+	} else {
+		// The developer passed the `orderOfSiblings` manually.
+		// `parentElementTagNames` are from bottom to top.
+		// Reorder the parent elements from top to bottom.
+		parentElementTagNames.reverse()
 	}
 
-	// Reorder the parent elements from top to bottom.
-	parentElementTagNames = parentElementTagNames.slice().reverse()
+	// Validate that parent element tag names are passed.
+	if (parentElementTagNames.length === 0) {
+		throw new Error('Parent element tag name(s) required')
+	}
 
 	// Find the immediate parent element.
 	let parentElement
@@ -38,7 +54,7 @@ export default function insertElementMarkupAccordingToOrderOfSiblings(
 	// Get element's tag name.
 	const elementTagNameMatch = elementMarkup.match(TAG_NAME_REG_EXP)
 	if (!elementTagNameMatch) {
-		throw new Error(`Couldn't extract tag name from markup: ${elementMarkup}`)
+		throw new Error(`No tag name found in: ${elementMarkup}`)
 	}
 	const elementTagName = elementTagNameMatch[1]
 

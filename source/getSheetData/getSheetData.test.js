@@ -28,10 +28,27 @@ describe('getSheetData', () => {
 					value: 'Name',
 					fontWeight: 'bold'
 				},
-				width: 20, // `width` is optional and is measured in characters
-				cell: (person) => ({
-					value: person.name
-				})
+				// `width` is optional and is measured in characters.
+				width: 20,
+				// The `cell` function could return not just a `CellObject` but also a `Value`.
+				cell: person => person.name
+			},
+			{
+				header: {
+					value: 'Name (value)',
+					fontWeight: 'bold'
+				},
+				// The `value` function returns a `Value`.
+				value: person => person.name
+			},
+			{
+				header: {
+					value: 'Name (value and type)',
+					fontWeight: 'bold'
+				},
+				// The `value` function returns a `Value`.
+				value: person => person.name,
+				type: String
 			},
 			{
 				header: 'Date of Birth',
@@ -67,20 +84,26 @@ describe('getSheetData', () => {
 		expect(getSheetData(objects, columns)).to.deep.equal([
 			[
 				{ value: 'Name', fontWeight: 'bold' },
+				{ value: 'Name (value)', fontWeight: 'bold' },
+				{ value: 'Name (value and type)', fontWeight: 'bold' },
 				'Date of Birth',
 				'Income',
 				'Married',
 				null
 			],
 			[
-				{ value: 'John Smith' },
+				'John Smith',
+				{ value: 'John Smith', type: undefined },
+				{ value: 'John Smith', type: String },
 				{ value: new Date('2000-01-05T00:00:00.000Z'), type: Date, format: 'mm/dd/yyyy' },
 				{ value: 120000, type: Number, format: '#,##0.00' },
 				{ value: true, type: Boolean },
 				{ value: '(empty)' }
 			],
 			[
-				{ value: 'Alice Brown' },
+				'Alice Brown',
+				{ value: 'Alice Brown', type: undefined },
+				{ value: 'Alice Brown', type: String },
 				{ value: new Date('2005-04-03T00:00:00.000Z'), type: Date, format: 'mm/dd/yyyy' },
 				{ value: 60000, type: Number, format: '#,##0.00' },
 				{ value: false, type: Boolean },

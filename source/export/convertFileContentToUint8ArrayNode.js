@@ -20,7 +20,7 @@ export default function convertFileContentToUint8Array(fileContent) {
 		// `Buffer` is an instance of `Uint8Array`.
 		return Promise.resolve(fileContent)
 	}
-	throw new Error('Unsupported file content type. Expected a `Stream`, a `Blob` or a `Buffer`')
+	throw new Error('Unsupported file content type. Expected: `Stream`, `Buffer` or `Blob`')
 }
 
 function streamToUint8Array(stream) {

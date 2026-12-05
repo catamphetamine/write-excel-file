@@ -16,7 +16,7 @@ export default function convertFileContentToUint8Array(fileContent) {
 	if (fileContent instanceof ArrayBuffer) {
 		return Promise.resolve(arrayBufferToUint8Array(fileContent))
 	}
-	throw new Error('Unsupported file content type. Expected a `File`, a `Blob` or an `ArrayBuffer`')
+	throw new Error('Unsupported file content type. Expected: `File`, `Blob` or `ArrayBuffer`')
 }
 
 function arrayBufferToUint8Array(arrayBuffer) {

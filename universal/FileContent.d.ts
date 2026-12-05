@@ -1,1 +1,1 @@
-export type FileContent = Blob
+export type FileContent = ArrayBuffer | Blob

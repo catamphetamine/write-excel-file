@@ -5,21 +5,21 @@
  * @returns {string}
  */
 export default function getCellAddress(rowIndex, columnIndex) {
-  return `${getColumnLetter(columnIndex)}${rowIndex + 1}`
+  return `${getAlphabeticCodeForNumber(columnIndex + 1)}${rowIndex + 1}`
 }
 
 // `26` letters in the alphabet: from "A" to "Z".
 const LETTERS_COUNT = 26
 
-function getColumnLetter(columnIndex) {
-  if (typeof columnIndex !== 'number') {
-    return ''
-  }
-  const prefix = Math.floor(columnIndex / LETTERS_COUNT)
-  // Letter character codes start at `97`.
-  const letter = String.fromCharCode(97 + (columnIndex % LETTERS_COUNT)).toUpperCase()
-  if (prefix === 0) {
+function getAlphabeticCodeForNumber(number) {
+  const letterIndex = (number - 1) % LETTERS_COUNT
+  const higherOrderLettersNumber = Math.floor((number - 1) / LETTERS_COUNT)
+  // Letter "character codes" start at `97`,
+  // i.e. the "character code" of letter "A" is `97`.
+  // Hence, a "character code" of a letter is the letter's alphabetic index + `97`.
+  const letter = String.fromCharCode(letterIndex + 97).toUpperCase()
+  if (higherOrderLettersNumber === 0) {
     return letter
   }
-  return getColumnLetter(prefix - 1) + letter
+  return getAlphabeticCodeForNumber(higherOrderLettersNumber) + letter
 }

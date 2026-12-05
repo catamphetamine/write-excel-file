@@ -1,6 +1,6 @@
 export default function getFileExtensionForContentType(contentType) {
 	if (!contentType) {
-		throw new Error('`contentType` is required')
+		throw new Error('`contentType` required')
 	}
 	// Discards everything before the slash, and the slash too.
 	// Example: "image/jpeg" → "jpeg".

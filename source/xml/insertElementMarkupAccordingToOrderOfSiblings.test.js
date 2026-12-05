@@ -80,4 +80,18 @@ describe('utility/insertElementMarkupAccordingToOrderOfSiblings', () => {
 			'<worksheet><conditionalFormatting/><pageMargins/></worksheet>'
 		)
 	})
+
+	it('should insert element markup (specific order of elements is dictated by the `.xlsx` specification) (no "preceding" siblings are present, "following" siblings are present) (with file name argument)', () => {
+		const xml = '<worksheet><pageMargins/></worksheet>'
+		expect(
+			insertElementMarkupAccordingToOrderOfSiblings(
+				xml,
+				'xl/worksheets/sheet{id}.xml',
+				'worksheet',
+				'<conditionalFormatting/>'
+			)
+		).to.equal(
+			'<worksheet><conditionalFormatting/><pageMargins/></worksheet>'
+		)
+	})
 })

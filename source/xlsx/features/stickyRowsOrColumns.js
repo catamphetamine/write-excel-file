@@ -9,7 +9,6 @@ import findElementInsideElement from '../../xml/findElementInsideElement.js'
 import insertElementMarkupAccordingToOrderOfSiblings from '../../xml/insertElementMarkupAccordingToOrderOfSiblings.js'
 
 import getCellAddress from '../helpers/getCellAddress.js'
-import getOrderOfSiblings from '../helpers/getOrderOfSiblings.js'
 
 export default {
 	files: {
@@ -59,7 +58,7 @@ export default {
 							// It isn't supposed to exist when no `<sheetView/>` element is present.
 							const sheetViewsElement = findElement(xml, 'sheetViews')
 							if (sheetViewsElement) {
-								throw new Error(`xl/worksheets/sheet${sheetId}.xml: <sheetViews/> element exists but it doesn't contain any <sheetView/> elements`)
+								throw new Error(`xl/worksheets/sheet${sheetId}.xml: <sheetView/> not found`)
 							}
 
 							const sheetViewAttributes = {
@@ -98,16 +97,16 @@ export default {
 							// The parent element for it should be `<bookViews/>`.
 							const bookViewsElement = findElement(xml, 'bookViews')
 							if (bookViewsElement) {
-								throw new Error(`xl/workbook.xml: <bookViews/> element exists but it doesn't contain any <workbookView/> elements`)
+								throw new Error('xl/workbook.xml: <workbookView/> not found')
 							}
 							// Add a `<bookViews/>` element with a child '<workbookView/>` element.
 							// For some reason, Excel 2007 demands `<bookViews/>` element to go before `<sheets/>` element.
 							// And `<sheets/>` element always exists.
 							return insertElementMarkupAccordingToOrderOfSiblings(
 								xml,
-								'<bookViews><workbookView/></bookViews>',
-								getOrderOfSiblings('xl/workbook.xml', 'workbook'),
-								'workbook'
+								'xl/workbook.xml',
+								'workbook',
+								'<bookViews><workbookView/></bookViews>'
 							)
 						}
 					}

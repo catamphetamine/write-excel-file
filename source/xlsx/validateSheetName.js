@@ -7,12 +7,12 @@ const ILLEGAL_CHARACTERS_IN_SHEET_NAME = /[\[\]\/\\:*?]+/
 
 export default function validateSheetName(sheetName) {
   if (!sheetName) {
-  	throw new Error('Sheet name can\'t be empty')
+  	throw new Error('Sheet name is ""')
   }
   if (sheetName.length > 31) {
-  	throw new Error(`Sheet name "${sheetName}" can\'t be longer than 31 characters`)
+  	throw new Error(`Sheet name too long (> 31): "${sheetName}"`)
   }
   if (ILLEGAL_CHARACTERS_IN_SHEET_NAME.test(sheetName)) {
-  	throw new Error(`Sheet name "${sheetName}" contains illegal characters: []/\\:*?`)
+  	throw new Error(`Sheet name has illegal chars: "${sheetName}"`)
   }
 }
