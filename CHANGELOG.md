@@ -28,6 +28,9 @@ Kjetil Klaussen](https://gitlab.com/kjetil.klaussen) in a [pull request](https:/
     * `xl/worksheets/sheet{id}.xml`
     * `xl/workbook.xml`
 
+* Modified `insertElementMarkupAccordingToOrderOfSiblings()` "utility" function that can be used in custom "features".
+  * It can now be called with a `fileName` argument, in which case the `orderOfSiblings` argument will be determined automatically (for the 3 supported files, and only for top-level tags). See the "Features" section of the README for more details.
+
 4.1.0 / 07.06.2026
 ==================
 
