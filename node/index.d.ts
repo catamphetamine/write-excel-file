@@ -6,25 +6,25 @@ import type { FileContent } from './FileContent.d.js'
 
 import type { ImageType } from '../types/features/images.d.js'
 
-import type { Sheet } from '../types/Sheet.d.js'
+import type { SheetWithDataRowsOrObjects } from '../types/Sheet.d.js'
 import type { SheetOptions } from '../types/SheetOptions.d.js'
 import type { SheetOptionsForObjects } from '../types/SheetOptionsForObjects.d.js'
-import type { SheetData } from '../types/SheetData.d.js'
+import type { Row } from '../types/SheetData.d.js'
 import type { Options } from '../types/Options.d.js'
-import type { Column } from '../types/getSheetData.d.js'
+import type { Column } from '../types/mapObjectsToDataRows.d.js'
 
 export type { Sheet } from '../types/Sheet.d.js'
 export type { SheetOptions } from '../types/SheetOptions.d.js'
 export type { Value, Cell, CellObject, Row, SheetData } from '../types/SheetData.d.js'
 export type { Options } from '../types/Options.d.js'
-export type { Column } from '../types/getSheetData.d.js'
+export type { Column } from '../types/mapObjectsToDataRows.d.js'
 export type { Feature } from '../types/Feature.d.js'
 
 export type Image = ImageType<FileContent>;
 
 // Single sheet
 declare function writeXlsxFile(
-	sheetData: SheetData,
+	sheetData: Row[],
 	sheetOptions?: SheetOptions<FileContent>,
 	options?: Options<FileContent>
 ): ReturnType;
@@ -38,10 +38,15 @@ declare function writeXlsxFile<Object>(
 
 // Multiple sheets
 declare function writeXlsxFile(
-	sheets: Sheet<FileContent>[],
+	sheets: SheetWithDataRowsOrObjects<FileContent>[],
 	options?: Options<FileContent>
 ): ReturnType;
 
 export default writeXlsxFile;
 
-export function getSheetData<Object>(objects: Object[], columns: Column<Object>[]): SheetData;
+/**
+ * @deprecated `getSheetData()` export was renamed to `mapObjectsToDataRows()`
+ */
+export function getSheetData<Object>(objects: Object[], columns: Column<Object>[]): Row[];
+
+export function mapObjectsToDataRows<Object>(objects: Object[], columns: Column<Object>[]): Row[];

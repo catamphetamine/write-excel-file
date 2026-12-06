@@ -1,9 +1,9 @@
 import { describe, it } from 'mocha'
 import { expect } from 'chai'
 
-import getSheetData from './getSheetData.js'
+import mapObjectsToDataRows from './mapObjectsToDataRows.js'
 
-describe('getSheetData', () => {
+describe('mapObjectsToDataRows', () => {
 	it('should convert objects to sheet data', () => {
 		// Data as JSON objects
 		const objects = [
@@ -81,7 +81,7 @@ describe('getSheetData', () => {
 			}
 		]
 
-		expect(getSheetData(objects, columns)).to.deep.equal([
+		expect(mapObjectsToDataRows(objects, columns)).to.deep.equal([
 			[
 				{ value: 'Name', fontWeight: 'bold' },
 				{ value: 'Name (value)', fontWeight: 'bold' },
@@ -139,7 +139,7 @@ describe('getSheetData', () => {
 			}
 		]
 
-		expect(getSheetData(objects, columns)).to.deep.equal([
+		expect(mapObjectsToDataRows(objects, columns)).to.deep.equal([
 			[
 				{ value: 'John Smith' },
 				{ value: true }

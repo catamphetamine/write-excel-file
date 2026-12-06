@@ -13,17 +13,24 @@ export default function zipToStream(files) {
 	for (const key of Object.keys(files)) {
 		// If the file data is a stream,
 		// it will be read and compressed in a "streaming" fashion.
-		archive.add(getFileData(files[key]), key)
+		//
+		// If multiple streams are added, they will be processed in order:
+		// next stream will not start being read until the previous stream has ended.
+		//
+		// This kind of API is convenient: one could simply `.add()` multiple streams
+		// without having to manually orchestrate the sequential reading of their data.
+		//
+		archive.add(getFileData(files[key], key), key)
 	}
   return archive.write()
 }
 
-function getFileData(file) {
+function getFileData(file, filePath) {
 	if (file instanceof Readable) {
 		return file
 	}
 	if (file instanceof Uint8Array) {
 		return Buffer.from(file)
 	}
-	throw new Error(`Unsupported file data: ${file}`)
+	throw new Error(`File "${filePath}" data not supported: ${file}`)
 }

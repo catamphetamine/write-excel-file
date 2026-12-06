@@ -8,7 +8,14 @@
 // npm run test:benchmark-zipToStream
 // ```
 //
-// The benchmark shows that `archiver` is 4x faster than `fflate`.
+// The benchmark shows that `archiver` is 4x faster than `fflate`
+// when using `fflate` with a "synchronous" `ZipDeflate` compressor.
+//
+// It also shows that `archiver` is 2x faster than `fflate`
+// when using `fflate` with an "asynchronous" `AsyncZipDeflate` compressor.
+//
+// And it also shows that `archiver` is ~10% faster than `fflate`
+// when using `fflate` with Node.js's native "zlib" compressor.
 //
 // Compression-wise, the recommended settings on the internet are:
 // * Level: `5`

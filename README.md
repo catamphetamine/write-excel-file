@@ -52,13 +52,13 @@ Also check out [`read-excel-file`](https://www.npmjs.com/package/read-excel-file
 
 * If you were using `schema` parameter:
   * Removed `schema` parameter from `writeExcelFile()` function.
-    * Instead of `schema` parameter, either use a new `columns` parameter or a new function `getSheetData()`:
+    * Instead of `schema` parameter, either use a new `columns` parameter, or a new function called `mapObjectsToDataRows()`:
       * Using the new `columns` parameter (not same as `schema`):
         * Old: `await writeExcelFile(objects, { schema })`
         * New: `await writeExcelFile(objects, { columns })`
-      * Using the new function `getSheetData()`:
+      * Using the new function `mapObjectsToDataRows()`:
         * Old: `await writeExcelFile(objects, { schema })`
-        * New: `await writeExcelFile(getSheetData(objects, schema))`
+        * New: `await writeExcelFile(mapObjectsToDataRows(objects, schema))`
   * In a `schema`, `column` property was renamed to `header`.
     * Old: `[{ column: 'First Name', value: (person) => person.firstName }]`
     * New: `[{ header: 'First Name', value: (person) => person.firstName }]`
@@ -232,6 +232,15 @@ As shown above, each column should be specified as an object with properties:
   * `String`, `Number`, `Boolean`, `Date` or `"Formula"`
   * When not specified, will be derived from each cell's `value`
   * Can be used for empty cells
+
+If you'd like to create an `.xlsx` file with multiple sheets, you could do so by specifying each sheet's name and objects:
+
+```js
+await writeExcelFile([
+  { sheet: 'Sheet 1', objects: sheet1Objects, columns: sheet1Columns },
+  { sheet: 'Sheet 2', objects: sheet2Objects, columns: sheet2Columns }
+]).toFile(...)
+```
 
 <!--
 * (optional) `cell` — get the cell object for each (non-header) cell in this column
@@ -573,7 +582,7 @@ These options can be passed after any other arguments, i.e. as a third argument 
 
 ## Multiple Sheets' Options
 
-If you'd like to output an `.xlsx` file with multiple sheets, you'd have to specify the `data` and the `options` for each sheet separately as `{ data: SheetData, ...options?: SheetOptions }`.
+If you'd like to output an `.xlsx` file with multiple sheets, you'd have to specify the `data` and the `options` for each sheet separately as `{ data: Row[], ...options?: SheetOptions }`.
 
 ```js
 await writeExcelFile([
@@ -626,13 +635,13 @@ And if you don't feel like doing that, you can just [disable workers](#workers).
 
 As shown previously, one could pass an array of JSON objects, and those will be automatically converted to "sheet data" (2D array) according to the `columns` parameter.
 
-Passing objects and `columns` is just a shortcut for first using `getSheetData()` function to convert objects to sheet data, and then writing that sheet data to an `.xlsx` file.
+Passing objects and `columns` is just a shortcut for first using `mapObjectsToDataRows()` function to convert objects to sheet data, and then writing that sheet data to an `.xlsx` file.
 
 ```js
-import writeExcelFile, { getSheetData } from 'write-excel-file/node'
+import writeExcelFile, { mapObjectsToDataRows } from 'write-excel-file/node'
 
 // Step 1. Convert `objects` to `sheetData`.
-const sheetData = getSheetData(objects, columns)
+const sheetData = mapObjectsToDataRows(objects, columns)
 
 // Step 2. Write `sheetData` to an `.xslx` file.
 // Additionally, pass the `columns` parameter here to apply the column `width`.

@@ -29,13 +29,22 @@ describe('zipToStream (benchmark)', () => {
 		const sheetData = createSheetData('10mb')
 		// Generate the sub-files inside the `.xlsx` file.
 		const filesAsStrings = generateXlsxFileContents(sheetData, { dateFormat: 'yyyy-mm-dd' })
-		// Convert files' content to `Uint8Array`s.
-		const files = await convertFilesContentToUint8Arrays(filesAsStrings, convertFileContentToUint8ArrayNode)
 
 		console.log()
 		console.log('Zip data:')
 
 		for (const { name, zipToStream } of IMPLEMENTATIONS) {
+			// Convert files' content to `Uint8Array`s.
+			//
+			// For some strange reason, if this conversion is moved out of the `for .. of` loop,
+			// the benchmark results become weird: the first zipper implementation returns the correct time,
+			// but any subsequent ones return an abnormally low time, as if their job is somehow made easier
+			// by that first zipper implemenation having finished its work or something.
+			//
+			// So don't move this `const files = ...` line outside of this `for ... of` loop.
+			//
+			const files = await convertFilesContentToUint8Arrays(filesAsStrings, convertFileContentToUint8ArrayNode)
+
 			const startedAt = Date.now()
 
 			const stream = zipToStream(files)

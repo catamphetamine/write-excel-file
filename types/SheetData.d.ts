@@ -50,6 +50,8 @@ export type CellObject =
 	| CellObjectForValueType<boolean>
 	| CellObjectForValueType<Date>
 
-export type Cell = CellObject | Value | null | undefined;
-export type Row = Cell[];
-export type SheetData = Row[];
+export type Cell = CellObject | Value | null | undefined
+export type Row = Cell[]
+
+// `SheetData` type is deprecated because just use `Row[]` type instead.
+export type SheetData = Row[]

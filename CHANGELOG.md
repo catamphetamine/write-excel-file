@@ -1,3 +1,12 @@
+4.1.5 / 06.12.2026
+==================
+
+* When passing multiple sheets to `writeExcelFile()` function, previously each sheet must have had a `data` property, which must have been sheet data. Now it's possible to pass `objects` property instead of `data` property, along with the `columns` per-sheet option.
+
+* Renamed `getSheetData()` export to `mapObjectsToDataRows()`. The old name still works but is deprecated.
+
+* (TypeScript) Deprecated `SheetData` type. Use `Row[]` type instead because it sounds cleaner.
+
 4.1.4 / 06.12.2026
 ==================
 

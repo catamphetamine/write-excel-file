@@ -1,4 +1,4 @@
-export default function getSheetData(objects, columns) {
+export default function mapObjectsToDataRows(objects, columns) {
 	// Create header row.
 	let headerRow
 	// If at least one column has a header
