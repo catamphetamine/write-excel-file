@@ -2,9 +2,11 @@ import hasFont from './helpers/hasFont.js'
 import hasFill from './helpers/hasFill.js'
 import hasBorder from './helpers/hasBorder.js'
 
-// There seem to be about 100 "built-in" formats in Excel.
-// https://docs.microsoft.com/en-us/previous-versions/office/developer/office-2010/ee857658(v=office.14)?redirectedfrom=MSDN
-export const FORMAT_ID_STARTS_FROM = 100
+import getBuiltInFormatId from './getBuiltInFormatId.js'
+
+// ECMA-376 reserves IDs `0–163` for built-in formats,
+// and `164` is what Excel itself uses for the first custom format.
+export const FORMAT_ID_STARTS_FROM = 164
 
 export default function initializeStyles(defaultFont) {
   const formats = []
@@ -148,7 +150,10 @@ export default function initializeStyles(defaultFont) {
       // Get format ID.
       let formatId
       if (format) {
-        formatId = formatIdByFormat[formatKey]
+        formatId = getBuiltInFormatId(format)
+        if (formatId === undefined) {
+         formatId = formatIdByFormat[formatKey]
+        }
         if (formatId === undefined) {
           formatId = FORMAT_ID_STARTS_FROM + formats.length
           formatIdByFormat[formatKey] = formatId

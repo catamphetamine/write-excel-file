@@ -1,3 +1,12 @@
+4.1.6 / 06.12.2026
+==================
+
+* Starts custom format ID at `164` rather than `100`.
+  * This is a more spec-compliant behavior.
+
+* Uses Excel's built-in number format IDs for built-in format codes (e.g. `0.00%`, `#,##0`).
+  * This way Excel will display a correct data type for a cell that specifies a `format` property that is identical to such of one of the built-in formats, resulting in better User Experience. As advised in the [feature suggestion](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/121).
+
 4.1.5 / 06.12.2026
 ==================
 

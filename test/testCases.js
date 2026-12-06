@@ -213,6 +213,42 @@ export default {
 		]
 	},
 
+	'built-in-format-detection': {
+		args: () => [
+			[
+				[
+					{ value: new Date(), format: 'm/d/yy h:mm:ss' }, // Custom Format
+					{ value: new Date(), format: 'm/d/yy h:mm' }, // ID 22
+					{ value: new Date(), format: 'm/d/yyyy h:mm' }, // Excel's custom ID 22
+					{ value: new Date(), format: 'yyyy"年"m"月"' }, // zh-tw ID 36
+					{ value: new Date(), format: 'm"月"d"日"' }, // zh-tw ID 58
+					{ value: new Date(), format: 'd/m/bb' }, // th-th ID 81
+				],
+				[
+					{ value: 123.45, format: 'General' }, // "General" format
+					{ value: 123.45, format: '0.0' }, // Custom format
+					{ value: 123.45, format: '0.00' }, // ID 2
+					{ value: 123.45, format: '#,##0 ;(#,##0)' }, // ID 37
+					{ value: 123.45, format: '#,##0_);(#,##0)' }, // Excel's custom ID 37
+				],
+				[
+					{ value: 'Abc' }, // No custom format ("General" format)
+					{ value: 'Abc', format: '@' } // ID 49
+				]
+			],
+			{
+				columns: [
+					{ width: 20 },
+					{ width: 20 },
+					{ width: 20 },
+					{ width: 20 },
+					{ width: 20 },
+					{ width: 20 }
+				]
+			}
+		]
+	},
+
 	'custom-default-font': {
 		args: () => [
 			data,
