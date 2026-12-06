@@ -1,5 +1,39 @@
-
+// XLSX specification has a range of built-in formats, with IDs ranging from 0 to 163.
+// Each such built-in format has a specific format code, to which an ID is assigned.
+//
+// Some of those built-in formats are "universal" in a sense that they're supported in all locales.
+// Other formats are locale-specific, and are only available in certain locales, while in other locales
+// their behavior is undefined and therefore completely unpredictable.
+//
+// This function looks at a format code and attempts to find a "universal" built-in format for it.
+// Why? Because this way a spreadsheet viewing application displays the cell type more correctly,
+// i.e. it would better convey to the user what is the common name for the format that is used for a cell.
+// For example, "Currency" or "Accounting" rather than just non-descriptive "Custom".
+//
 export default function getBuiltInFormatId(formatCode) {
+	// Here, it only matches the format code against the "universal" locale-unspecific formats.
+	//
+	// Could it go further and also look in locale-specific formats? It could, but then it would
+	// introduce more confusion to the user rather than eliminate it. Jere's an example.
+	//
+	// Consider a Thai-specific format with ID `81`.
+	// It has a format code "d/m/bb", and displays a date using the Thai Buddhist calendar.
+	// So it works well for users from Thailand.
+	//
+	// But for users coming from any other locale, such as US (en-US) locale,
+	// a built-in format with ID `81` simply doesn't exist, so viewing such an `.xlsx` file
+	// will either fall back to "General" cell type, or it might even go weirder
+	// and display the date value in a completely unrelated and confusing way.
+	// For example, it would just display "07:20.3" for a date value of Dec 6th, 2026, 23:07.
+	// Totally unexpected and utterly confusing.
+	//
+	// That's why this package doesn't simply replace "d/m/bb" format code with a built-in
+	// format ID `81`. Instead it just leaves the format code as is and considers it a custom format.
+	//
+	// For example, if the format code is left as is, and a custom format is created from it,
+	// then for a user from United States it would display "6-12-26" for a date value of Dec 6th, 2026.
+	// That's totally expected and reasonable.
+	//
 	return FORMAT_CODE_DICTIONARY[formatCode]
 }
 
@@ -27,7 +61,7 @@ const BUILT_IN_FORMAT_CODES = [
   '0.00E+00', // 11: Scientific notation
   '# ?/?', // 12: Fraction
   '# ??/??', // 13: Fraction
-  'mm-dd-yy', // 14: Short Date. Excel uses format code "m/d/yyyy".
+  'mm-dd-yy', // 14: Short Date
   'd-mmm-yy', // 15: Date
   'd-mmm', // 16: Date
   'mmm-yy', // 17: Date
@@ -66,7 +100,10 @@ const BUILT_IN_FORMAT_CODES = [
 ]
 
 // Excel drifts off the spec in a few instances for historical reasons.
-const EXCEL_BUILT_IN_FORMAT_CODES_DIFFERENT_FROM_THE_SPEC = [
+// This isn't considered violation of the spec because the spec doesn't
+// specify the format codes as ones that should be strictly adhered to.
+// Instead, those format codes are for illustration purpose, and deviations are allowed.
+const BUILT_IN_FORMAT_CODES_ALTERNATIVES_IN_EXCEL = [
   ,
   ,
   ,
@@ -114,151 +151,154 @@ const EXCEL_BUILT_IN_FORMAT_CODES_DIFFERENT_FROM_THE_SPEC = [
   ,
   ,
   ,
-  'mm:ss.0', // ID 47: displays a numeric time value as two-digit minutes, two-digit seconds, and tenths of a second without a colon separator. Difference: Includes a colon (:) separator between minutes and seconds.
-  ,
-  ,
-  ,
-  ,
-  ,
-  ,
-  ,
-  'yyyy/mm/dd' // ID 55: Korean locale-specific built-in format. Difference: uses slashes (/) instead of hyphens (-).
+  'mm:ss.0' // , // ID 47: displays a numeric time value as two-digit minutes, two-digit seconds, and tenths of a second without a colon separator. Difference: Includes a colon (:) separator between minutes and seconds.
+  // ,
+  // ,
+  // ,
+  // ,
+  // ,
+  // ,
+  // ,
+  // 'yyyy/mm/dd' // ID 55: Korean locale-specific built-in format. Difference: uses slashes (/) instead of hyphens (-).
 ]
 
-// Duplicate format codes are a known fact, are not a bug,
-// and are a legacy compatibility thing in the XLSX specification.
-const ZH_TW_FORMAT_CODES = new Array(27).concat([
-	'[$-404]e/m/d', // 27
-	'[$-404]e"年"m"月"d"日"', // 28
-	'[$-404]e"年"m"月"d"日"', // 29
-	'm/d/yy', // 30
-	'yyyy"年"m"月"d"日"', // 31
-	'hh"時"mm"分"', // 32
-	'hh"時"mm"分"ss"秒"', // 33
-	'上午/下午hh"時"mm"分"', // 34
-	'上午/下午hh"時"mm"分"ss"秒"', // 35
-	'[$-404]e/m/d' // 36
-]).concat(new Array(13)).concat([
-	'[$-404]e/m/d', // 50
-	'[$-404]e"年"m"月"d"日"', // 51
-	'上午/下午hh"時"mm"分"', // 52
-	'上午/下午hh"時"mm"分"ss"秒"', // 53
-	'[$-404]e"年"m"月"d"日"', // 54
-	'上午/下午hh"時"mm"分"', // 55
-	'上午/下午hh"時"mm"分"ss"秒"', // 56
-	'[$-404]e/m/d', // 57
-	'[$-404]e"年"m"月"d"日"', // 58
-])
+// // Duplicate format codes are a known fact, are not a bug,
+// // and are a legacy compatibility thing in the XLSX specification.
+// const ZH_TW_FORMAT_CODES = new Array(27).concat([
+// 	'[$-404]e/m/d', // 27
+// 	'[$-404]e"年"m"月"d"日"', // 28
+// 	'[$-404]e"年"m"月"d"日"', // 29
+// 	'm/d/yy', // 30
+// 	'yyyy"年"m"月"d"日"', // 31
+// 	'hh"時"mm"分"', // 32
+// 	'hh"時"mm"分"ss"秒"', // 33
+// 	'上午/下午hh"時"mm"分"', // 34
+// 	'上午/下午hh"時"mm"分"ss"秒"', // 35
+// 	'[$-404]e/m/d' // 36
+// ]).concat(new Array(13)).concat([
+// 	'[$-404]e/m/d', // 50
+// 	'[$-404]e"年"m"月"d"日"', // 51
+// 	'上午/下午hh"時"mm"分"', // 52
+// 	'上午/下午hh"時"mm"分"ss"秒"', // 53
+// 	'[$-404]e"年"m"月"d"日"', // 54
+// 	'上午/下午hh"時"mm"分"', // 55
+// 	'上午/下午hh"時"mm"分"ss"秒"', // 56
+// 	'[$-404]e/m/d', // 57
+// 	'[$-404]e"年"m"月"d"日"', // 58
+// ])
 
-// Duplicate format codes are a known fact, are not a bug,
-// and are a legacy compatibility thing in the XLSX specification.
-const ZH_CN_FORMAT_CODES = new Array(27).concat([
-	'yyyy"年"m"月"', // 27
-	'm"月"d"日"', // 28
-	'm"月"d"日"', // 29
-	'm-d-yy', // 30
-	'yyyy"年"m"月"d"日"', // 31
-	'h"时"mm"分"', // 32
-	'h"时"mm"分"ss"秒"', // 33
-	'上午/下午h"时"mm"分"', // 34
-	'上午/下午h"时"mm"分"ss"秒"', // 35
-	'yyyy"年"m"月"' // 36
-]).concat(new Array(13)).concat([
-	'yyyy"年"m"月"', // 50
-	'm"月"d"日"', // 51
-	'yyyy"年"m"月"', // 52
-	'm"月"d"日"', // 53
-	'm"月"d"日"', // 54
-	'上午/下午h"时"mm"分"', // 55
-	'上午/下午h"时"mm"分"ss"秒"', // 56
-	'yyyy"年"m"月"', // 57
-	'm"月"d"日"' // 58
-])
+// // Duplicate format codes are a known fact, are not a bug,
+// // and are a legacy compatibility thing in the XLSX specification.
+// const ZH_CN_FORMAT_CODES = new Array(27).concat([
+// 	'yyyy"年"m"月"', // 27
+// 	'm"月"d"日"', // 28
+// 	'm"月"d"日"', // 29
+// 	'm-d-yy', // 30
+// 	'yyyy"年"m"月"d"日"', // 31
+// 	'h"时"mm"分"', // 32
+// 	'h"时"mm"分"ss"秒"', // 33
+// 	'上午/下午h"时"mm"分"', // 34
+// 	'上午/下午h"时"mm"分"ss"秒"', // 35
+// 	'yyyy"年"m"月"' // 36
+// ]).concat(new Array(13)).concat([
+// 	'yyyy"年"m"月"', // 50
+// 	'm"月"d"日"', // 51
+// 	'yyyy"年"m"月"', // 52
+// 	'm"月"d"日"', // 53
+// 	'm"月"d"日"', // 54
+// 	'上午/下午h"时"mm"分"', // 55
+// 	'上午/下午h"时"mm"分"ss"秒"', // 56
+// 	'yyyy"年"m"月"', // 57
+// 	'm"月"d"日"' // 58
+// ])
 
-// Duplicate format codes are a known fact, are not a bug,
-// and are a legacy compatibility thing in the XLSX specification.
-const JA_JP_FORMAT_CODES = new Array(27).concat([
-	'[$-411]ge.m.d', // 27
-	'[$-411]ggge"年"m"月"d"日"', // 28
-	'[$-411]ggge"年"m"月"d"日"', // 29
-	'm/d/yy', // 30
-	'yyyy"年"m"月"d"日"', // 31
-	'h"時"mm"分"', // 32
-	'h"時"mm"分"ss"秒"', // 33
-	'yyyy"年"m"月"', // 34
-	'm"月"d"日"', // 35
-	'[$-411]ge.m.d' // 36
-]).concat(new Array(13)).concat([
-	'[$-411]ge.m.d', // 50
-	'[$-411]ggge"年"m"月"d"日"', // 51
-	'yyyy"年"m"月"', // 52
-	'm"月"d"日"', // 53
-	'[$-411]ggge"年"m"月"d"日"', // 54
-	'yyyy"年"m"月"', // 55
-	'm"月"d"日"', // 56
-	'[$-411]ge.m.d', // 57
-	'[$-411]ggge"年"m"月"d"日"' // 58
-])
+// // Duplicate format codes are a known fact, are not a bug,
+// // and are a legacy compatibility thing in the XLSX specification.
+// const JA_JP_FORMAT_CODES = new Array(27).concat([
+// 	'[$-411]ge.m.d', // 27
+// 	'[$-411]ggge"年"m"月"d"日"', // 28
+// 	'[$-411]ggge"年"m"月"d"日"', // 29
+// 	'm/d/yy', // 30
+// 	'yyyy"年"m"月"d"日"', // 31
+// 	'h"時"mm"分"', // 32
+// 	'h"時"mm"分"ss"秒"', // 33
+// 	'yyyy"年"m"月"', // 34
+// 	'm"月"d"日"', // 35
+// 	'[$-411]ge.m.d' // 36
+// ]).concat(new Array(13)).concat([
+// 	'[$-411]ge.m.d', // 50
+// 	'[$-411]ggge"年"m"月"d"日"', // 51
+// 	'yyyy"年"m"月"', // 52
+// 	'm"月"d"日"', // 53
+// 	'[$-411]ggge"年"m"月"d"日"', // 54
+// 	'yyyy"年"m"月"', // 55
+// 	'm"月"d"日"', // 56
+// 	'[$-411]ge.m.d', // 57
+// 	'[$-411]ggge"年"m"月"d"日"' // 58
+// ])
 
-// Duplicate format codes are a known fact, are not a bug,
-// and are a legacy compatibility thing in the XLSX specification.
-const KO_KR_FORMAT_CODES = new Array(27).concat([
-	'yyyy"年" mm"月" dd"日"', // 27
-	'mm-dd', // 28
-	'mm-dd', // 29
-	'mm-dd-yy', // 30
-	'yyyy"년" mm"월" dd"일"', // 31
-	'h"시" mm"분"', // 32
-	'h"시" mm"분" ss"초"', // 33
-	'yyyy-mm-dd', // 34
-	'yyyy-mm-dd', // 35
-	'yyyy"年" mm"月" dd"日"' // 36
-]).concat(new Array(13)).concat([
-	'yyyy"年" mm"月" dd"日"', // 50
-	'mm-dd', // 51
-	'yyyy-mm-dd', // 52
-	'yyyy-mm-dd', // 53
-	'mm-dd', // 54
-	'yyyy-mm-dd', // 55
-	'yyyy-mm-dd', // 56
-	'yyyy"年" mm"月" dd"日"', // 57
-	'mm-dd' // 58
-])
+// // Duplicate format codes are a known fact, are not a bug,
+// // and are a legacy compatibility thing in the XLSX specification.
+// const KO_KR_FORMAT_CODES = new Array(27).concat([
+// 	'yyyy"年" mm"月" dd"日"', // 27
+// 	'mm-dd', // 28
+// 	'mm-dd', // 29
+// 	'mm-dd-yy', // 30
+// 	'yyyy"년" mm"월" dd"일"', // 31
+// 	'h"시" mm"분"', // 32
+// 	'h"시" mm"분" ss"초"', // 33
+// 	'yyyy-mm-dd', // 34
+// 	'yyyy-mm-dd', // 35
+// 	'yyyy"年" mm"月" dd"日"' // 36
+// ]).concat(new Array(13)).concat([
+// 	'yyyy"年" mm"月" dd"日"', // 50
+// 	'mm-dd', // 51
+// 	'yyyy-mm-dd', // 52
+// 	'yyyy-mm-dd', // 53
+// 	'mm-dd', // 54
+// 	'yyyy-mm-dd', // 55
+// 	'yyyy-mm-dd', // 56
+// 	'yyyy"年" mm"月" dd"日"', // 57
+// 	'mm-dd' // 58
+// ])
 
-const TH_TH_FORMAT_CODES = new Array(59).concat([
-	't0', // 59
-	't0.00', // 60
-	't#,##0', // 61
-	't#,##0.00', // 62
-	,
-	,
-	,
-	,
-	't0%', // 67
-	't0.00%', // 68
-	't# ?/?', // 69
-	't# ??/??', // 70
-	'ว/ด/ปปปป', // 71
-	'ว-ดดด-ปป', // 72
-	'ว-ดดด', // 73
-	'ดดด-ปป', // 74
-	'ช:นน', // 75
-	'ช:นน:ทท', // 76
-	'ว/ด/ปปปป ช:นน', // 77
-	'นน:ทท', // 78
-	'[ช]:นน:ทท', // 79
-	'นน:ทท.0', // 80
-	'd/m/bb', // 81
-])
+// // According to the ECMA-376 (Office Open XML) specification for `<numFmt>`,
+// // IDs `59` through `81` are exclusively reserved for the Thai (THA) locale.
+// //
+// const TH_TH_FORMAT_CODES = new Array(59).concat([
+// 	't0', // 59
+// 	't0.00', // 60
+// 	't#,##0', // 61
+// 	't#,##0.00', // 62
+// 	,
+// 	,
+// 	,
+// 	,
+// 	't0%', // 67
+// 	't0.00%', // 68
+// 	't# ?/?', // 69
+// 	't# ??/??', // 70
+// 	'ว/ด/ปปปป', // 71
+// 	'ว-ดดด-ปป', // 72
+// 	'ว-ดดด', // 73
+// 	'ดดด-ปป', // 74
+// 	'ช:นน', // 75
+// 	'ช:นน:ทท', // 76
+// 	'ว/ด/ปปปป ช:นน', // 77
+// 	'นน:ทท', // 78
+// 	'[ช]:นน:ทท', // 79
+// 	'นน:ทท.0', // 80
+// 	'd/m/bb', // 81
+// ])
 
 const FORMAT_CODE_COLLECTIONS = [
 	BUILT_IN_FORMAT_CODES,
-	EXCEL_BUILT_IN_FORMAT_CODES_DIFFERENT_FROM_THE_SPEC,
-	ZH_TW_FORMAT_CODES,
-	ZH_CN_FORMAT_CODES,
-	JA_JP_FORMAT_CODES,
-	KO_KR_FORMAT_CODES,
-	TH_TH_FORMAT_CODES
+	BUILT_IN_FORMAT_CODES_ALTERNATIVES_IN_EXCEL
+	// ZH_TW_FORMAT_CODES,
+	// ZH_CN_FORMAT_CODES,
+	// JA_JP_FORMAT_CODES,
+	// KO_KR_FORMAT_CODES,
+	// TH_TH_FORMAT_CODES
 ]
 
 const FORMAT_CODE_DICTIONARY = {}
@@ -266,9 +306,11 @@ const FORMAT_CODE_DICTIONARY = {}
 for (const formatCodesCollection of FORMAT_CODE_COLLECTIONS) {
 	let formatId = 0
 	for (const formatCode of formatCodesCollection) {
-		// There are duplicates. For example, see "ko-kr" format codes.
-		if (!FORMAT_CODE_DICTIONARY[formatCode]) {
-			FORMAT_CODE_DICTIONARY[formatCode] = formatId
+		if (formatCode) {
+			// // There are duplicates. For example, see "ko-kr" format codes.
+			// if (!FORMAT_CODE_DICTIONARY[formatCode]) {
+				FORMAT_CODE_DICTIONARY[formatCode] = formatId
+			// }
 		}
 		formatId++
 	}
