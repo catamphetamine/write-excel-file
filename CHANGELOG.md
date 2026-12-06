@@ -1,4 +1,7 @@
+4.1.4 / 06.12.2026
+==================
 
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/22) by [Oba Yang](https://github.com/zzoraemon043). It fixes incorrect filtering of "illegal" XML characters.
 
 4.1.3 / 05.12.2026
 ==================
