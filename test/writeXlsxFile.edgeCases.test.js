@@ -41,6 +41,33 @@ describe('writeXlsxFile (edge cases)', function() {
 			}).toBlob()
 		})
 	})
+
+	it('should not allow a sheet name that starts or ends with an apostrophe', async function() {
+		// Excel can't open a file with such a sheet name.
+		for (const sheet of ["'Data", "Data'", "'"]) {
+			await shouldThrow('apostrophe', async () => {
+				await writeXlsxFile([[1, 2, 3]], { sheet }).toBlob()
+			})
+		}
+		// An apostrophe in the middle is fine.
+		await writeXlsxFile([[1, 2, 3]], { sheet: "Bob's" }).toBlob()
+	})
+
+	it('should not allow duplicate sheet names, ignoring case', async function() {
+		// Excel can't open a file with two sheets named "Data" and "data".
+		for (const [sheet1, sheet2] of [['Data', 'Data'], ['Data', 'data'], ['Ä', 'ä'], [undefined, 'Sheet1']]) {
+			await shouldThrow('Duplicate sheet name', async () => {
+				await writeXlsxFile([
+					{ sheet: sheet1, data: [[1, 2, 3]] },
+					{ sheet: sheet2, data: [[4, 5, 6]] }
+				]).toBlob()
+			})
+		}
+		await writeXlsxFile([
+			{ sheet: 'Data', data: [[1, 2, 3]] },
+			{ sheet: 'Data 2', data: [[4, 5, 6]] }
+		]).toBlob()
+	})
 })
 
 async function shouldThrow(message, func) {
