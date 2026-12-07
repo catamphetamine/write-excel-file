@@ -73,9 +73,13 @@ export default {
 								getClosingTagMarkup('sheetViews')
 
 							// Add a `<sheetViews/>` element with a child '<sheetView/>` element with a child `<pane/>` element.
-							// For some reason, Excel 2007 demands `<sheetViews/>` element to be the first one in a `<worksheet/>` element.
 							const worksheetElement = findElement(xml, 'worksheet')
-							xml = prependMarkupInsideElement(xml, worksheetElement, sheetViewsXml)
+							xml = insertElementMarkupAccordingToOrderOfSiblings(
+								xml,
+								'xl/worksheets/sheet{id}.xml',
+								'worksheet',
+								sheetViewsXml
+							)
 						}
 					}
 
@@ -100,8 +104,6 @@ export default {
 								throw new Error('xl/workbook.xml: <workbookView/> not found')
 							}
 							// Add a `<bookViews/>` element with a child '<workbookView/>` element.
-							// For some reason, Excel 2007 demands `<bookViews/>` element to go before `<sheets/>` element.
-							// And `<sheets/>` element always exists.
 							return insertElementMarkupAccordingToOrderOfSiblings(
 								xml,
 								'xl/workbook.xml',

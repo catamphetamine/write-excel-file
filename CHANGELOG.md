@@ -1,3 +1,15 @@
+4.1.8 / 07.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/issues/24) by [coding-jj](https://github.com/coding-jj). It fixes "corrupt file" output when passing `stickyRowsCount`/`stickyColumnsCount` options since version `4.1.2` (starting from day before yesterday: Saturday, Sunday, half of Monday).
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/23) by [Oba Yang](https://github.com/zzoraemon043). It fixes handling of duplicate sheet names and sheet names that start or end with an apostrophe.
+
+4.1.7 / 06.12.2026
+==================
+
+* Fixed Excel's built-in number format ID autodetection: ignore locale-specific formats.
+
 4.1.6 / 06.12.2026
 ==================
 

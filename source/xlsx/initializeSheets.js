@@ -1,6 +1,6 @@
 import initializeStyles from './initializeStyles.js'
 import initializeSharedStrings from './initializeSharedStrings.js'
-import validateSheetName, { validateSheetNamesAreUnique } from './validateSheetName.js'
+import validateSheetNames from './validateSheetNames.js'
 
 export default function initializeSheets(sheetsData, sheetsOptions, globalOptions) {
   const { getSharedStrings, findOrCreateSharedString } = initializeSharedStrings()
@@ -19,10 +19,7 @@ export default function initializeSheets(sheetsData, sheetsOptions, globalOption
 	const sheetNames = sheetsOptions.map(sheetOptions => sheetOptions.sheet)
 
   // Validate sheet names.
-  for (const sheetName of sheetNames) {
-    validateSheetName(sheetName)
-  }
-  validateSheetNamesAreUnique(sheetNames)
+  validateSheetNames(sheetNames)
 
   const sheetXmlParameters = []
   let sheetIndex = 0
