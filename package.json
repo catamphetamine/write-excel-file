@@ -1,6 +1,6 @@
 {
   "name": "write-excel-file",
-  "version": "4.1.8",
+  "version": "4.1.9",
   "description": "Write simple `*.xlsx` files in a browser or Node.js",
   "type": "module",
   "exports": {
@@ -29,6 +29,11 @@
       "import": "./utility/index.js",
       "require": "./utility/index.cjs"
     },
+    "./features": {
+      "types": "./features/index.d.ts",
+      "import": "./features/index.js",
+      "require": "./features/index.cjs"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": false,
@@ -56,7 +61,7 @@
   },
   "dependencies": {
     "archiver-node": "^8.0.9",
-    "fflate": "^0.8.2"
+    "fflate": "^0.8.4"
   },
   "devDependencies": {
     "@babel/cli": "^7.28.3",

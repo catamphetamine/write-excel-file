@@ -654,11 +654,11 @@ This package is quite minimal but at the same time quite extensible by providing
 
 ```js
 // Import a TypeScript interface called `Feature`.
-import type { Feature } from 'write-excel-file/node'
+import type { Feature, FileContent } from 'write-excel-file/node'
 
 // This is an implementation of a custom "feature".
 // It must implement the `Feature` TypeScript interface.
-const myCustomFeature: Feature = {
+const myCustomFeature: Feature<FileContent> = {
   ...
 }
 
@@ -734,6 +734,32 @@ Here're some of the third-party features submitted by other developers.
 
 * [`@onparallel/write-excel-file-data-validation`](https://www.npmjs.com/package/@onparallel/write-excel-file-data-validation) — Adds interactive user input "data validation" when editing a spreadsheet: choosing a value from a [pre-defined list](https://www.youtube.com/shorts/9GX3kbfWxj0), restricting a numeric/integer/date/time value to a [certain range](https://www.youtube.com/shorts/pysK1Z0YJNk), adding [text length](https://www.youtube.com/shorts/9leDTxRNUA0) constraints, or validating user input using custom [formulas](https://www.youtube.com/watch?v=bDXQy60BcT4) in "tricky" cases.
 * [`@onparallel/write-excel-file-hide-rows-and-columns`](https://www.npmjs.com/package/@onparallel/write-excel-file-hide-rows-and-columns) — Allows hiding certain rows or columns.
+
+## Document Properties ("Advanced Properties", "Metadata")
+
+An `.xlsx` file can include metadata such as title, subject, author's name, tags, creation date, [etc](https://www.youtube.com/watch?v=Ysy-fIn5Jxk).
+
+<details>
+<summary>To add metadata, use <code>MetaFeature</code>.</summary>
+
+######
+
+```js
+import { MetaFeature } from 'write-excel-file/features'
+
+const documentProperties = {
+  title: 'Annual Report',
+  subject: 'Numbers & Graphs',
+  creator: 'John Smith',
+  keywords: 'report, accounting, annual',
+  created: new Date()
+}
+
+await writeExcelFile(sheetData, sheetOptions, {
+  features: [MetaFeature(documentProperties)]
+}).toFile(...)
+```
+</details>
 
 ## Images
 

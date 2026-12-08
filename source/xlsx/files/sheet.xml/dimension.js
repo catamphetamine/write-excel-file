@@ -10,6 +10,9 @@ import getCellAddress from '../../helpers/getCellAddress.js'
 //
 export default function generateDimension(tag, sheetData) {
 	const [rowCount, columnCount] = getDimensions(sheetData)
+	if (!rowCount || !columnCount) {
+		return ''
+	}
 	return `<dimension ref="${getCellAddress(0, 0)}:${getCellAddress(rowCount - 1, columnCount - 1)}"/>`
 }
 

@@ -1,3 +1,12 @@
+4.1.9 / 08.12.2026
+==================
+
+* Added [`MetaFeature`] that can be used to add [metadata](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/116) such as author, title, subject, etc.
+
+* Fixed an [issue](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/122) when it would throw `RangeError: Maximum call stack size exceeded` when writing an empty sheet. The fix was suggested by [Sergey Yabloncev](https://gitlab.com/sergey.yabloncev).
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/25) by [Oba Yang](https://github.com/zzoraemon043). It fixes the conversion of javascript dates to Excel date timestamps.
+
 4.1.8 / 07.12.2026
 ==================
 

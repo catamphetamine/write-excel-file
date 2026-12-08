@@ -1,0 +1,1 @@
+export { default as MetaFeature } from '../modules/xlsx/features/meta.js'

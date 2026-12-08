@@ -1,0 +1,1 @@
+exports.MetaFeature = require('../commonjs/xlsx/features/meta.js').default

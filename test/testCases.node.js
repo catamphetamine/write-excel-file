@@ -3,10 +3,44 @@ import fs from 'node:fs'
 
 import TEST_CASES, { data, columns } from './testCases.js'
 
+import MetaFeature from '../source/xlsx/features/meta.js'
+
 const IMAGES_DIRECTORY = path.resolve('./test/images')
 
 export default {
 	...TEST_CASES,
+
+	'meta-feature': {
+		args: () => {
+			return [
+				data,
+				{
+					columns
+				},
+				{
+					features: [MetaFeature({
+						title: 'Annual Report',
+						subject: 'Numbers & Graphs',
+						creator: 'John Smith',
+						description: 'Includes the yearly numbers',
+						identifier: 'ABC:123-45',
+						language: 'en-US',
+						category: 'Accounting',
+						contentStatus: 'Draft',
+						keywords: 'report, accounting, annual',
+						version: '1.2',
+						revision: 3,
+						created: new Date(),
+						// Set some of the properties to `null` or `undefined` to check that they're ignored in that case.
+						modified: null,
+						lastModifiedBy: undefined,
+						// Exclude some of the properties to check that they're ignored in that case.
+						// lastPrinted: new Date()
+					})]
+				}
+			]
+		}
+	},
 
   'node-images-on-multiple-sheets': {
     args: () => [

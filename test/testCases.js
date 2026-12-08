@@ -144,6 +144,20 @@ const columnsForObjects = [
 ]
 
 export default {
+	'empty': {
+		args: () => [
+			[],
+			{ columns }
+		]
+	},
+
+	'empty-row': {
+		args: () => [
+			[[]],
+			{ columns }
+		]
+	},
+
 	'data': {
 		args: () => [
 			data,
