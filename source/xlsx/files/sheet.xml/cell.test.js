@@ -35,15 +35,15 @@ describe('generateCell()', () => {
 
   describe('Create a cell of type Date', () => {
     it('should throw if no date format was supplied', () => {
-      expect(() => generateCell(0, 0, new Date(2020, 11, 30), Date))
+      expect(() => generateCell(0, 0, new Date(Date.UTC(2020, 11, 30)), Date))
         .to.throw('No `format`')
     })
 
     it('should create a cell', () => {
       const cellStyleId = 123
-      expect(generateCell(0, 0, new Date(2020, 11, 30), Date, cellStyleId, () => 0))
+      expect(generateCell(0, 0, new Date(Date.UTC(2020, 11, 30)), Date, cellStyleId, () => 0))
         // .to.equal('<c r="B1" t="inlineStr"><is><t>example@domain.com</t></is></c>')
-        .to.equal(`<c r="A1" s="${cellStyleId}"><v>44194.875</v></c>`)
+        .to.equal(`<c r="A1" s="${cellStyleId}"><v>44195</v></c>`)
     })
 
     it('should create an empty cell (`null`) (has custom style)', () => {
