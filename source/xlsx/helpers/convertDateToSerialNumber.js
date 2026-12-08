@@ -15,11 +15,21 @@ const hour = 60 * 60 * 1000
 
 const day = 24 * hour
 
+// Excel treats 1900 as a leap year (a bug kept for Lotus 1-2-3 compatibility),
+// so serial number `60` is the non-existent `02/29/1900`.
+// `daysBeforeUnixEpoch` counts that day, so dates before `03/01/1900`
+// (serial number `61`) would come out one day late without a correction.
+const firstSerialNumberAfterNonExistentLeapDay = 61
+
 /**
  * Converts a `Date` into an XLSX "serial" number.
  * @param {Date} date
  * @returns {number}
  */
 export default function convertDateToSerialNumber(date) {
-  return date.getTime() / day + daysBeforeUnixEpoch
+  const serialNumber = date.getTime() / day + daysBeforeUnixEpoch
+  if (serialNumber < firstSerialNumberAfterNonExistentLeapDay) {
+    return serialNumber - 1
+  }
+  return serialNumber
 }
