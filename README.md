@@ -1,7 +1,4 @@
-[![npm version](https://img.shields.io/npm/v/write-excel-file.svg?style=flat-square)](https://www.npmjs.com/package/write-excel-file)
-[![npm downloads](https://img.shields.io/npm/dm/write-excel-file.svg?style=flat-square)](https://www.npmjs.com/package/write-excel-file)
-
-# write-excel-file
+# `write-excel-file`
 
 Write `.xlsx` files in a browser or Node.js
 
@@ -52,13 +49,13 @@ Also check out [`read-excel-file`](https://www.npmjs.com/package/read-excel-file
 
 * If you were using `schema` parameter:
   * Removed `schema` parameter from `writeExcelFile()` function.
-    * Instead of `schema` parameter, either use a new `columns` parameter, or a new function called `mapObjectsToDataRows()`:
+    * Instead of `schema` parameter, either use a new `columns` parameter or a new function `getSheetData()`:
       * Using the new `columns` parameter (not same as `schema`):
         * Old: `await writeExcelFile(objects, { schema })`
         * New: `await writeExcelFile(objects, { columns })`
-      * Using the new function `mapObjectsToDataRows()`:
+      * Using the new function `getSheetData()`:
         * Old: `await writeExcelFile(objects, { schema })`
-        * New: `await writeExcelFile(mapObjectsToDataRows(objects, schema))`
+        * New: `await writeExcelFile(getSheetData(objects, schema))`
   * In a `schema`, `column` property was renamed to `header`.
     * Old: `[{ column: 'First Name', value: (person) => person.firstName }]`
     * New: `[{ header: 'First Name', value: (person) => person.firstName }]`
@@ -99,68 +96,35 @@ Also check out [`read-excel-file`](https://www.npmjs.com/package/read-excel-file
 ## Install
 
 ```js
-npm install write-excel-file
+npm install write-excel-file --save
 ```
 
-<!-- Or include it on a web page [directly](#cdn) via a `<script/>` tag. -->
+Alternatively, it could be included on a web page [directly](#cdn) via a `<script/>` tag.
 
-## How to Use
+## Use
 
-Suppose that you'd like to create such `.xlsx` file:
+The default exported function creates an `.xslx` file from sheet data.
 
-| Name       | Date of Birth | Married | Kids |
-| ---------- | ------------- | ------- | ---- |
-| John Smith | 1/1/1995      | TRUE    | 3    |
-| Kate Brown | 3/1/2010      | FALSE   | 0    |
+Sheet data must be an array of rows. Each row must be an array of cells. Each cell should be represented by a value — `string`, `number`, `boolean` or `Date` — or be `null` in case it's empty.
 
-You could specify it as an array of rows, each row being an array of cells — they call it a "2D array":
-
-```js
-[
-  ['Name', 'Date of Birth', 'Married', 'Kids'],
-  ['John Smith', 1995-01-01T00:00:00.000Z, true, 3],
-  ['Kate Brown', 2010-03-01T00:00:00.000Z, false, 0]
-]
-```
-
-Or you could specify it as an array of JSON objects:
-
-```js
-[
-  {
-    name: 'John Smith',
-    dateOfBirth: 1995-01-01T00:00:00.000Z,
-    married: true,
-    kids: 3
-  },
-  {
-    name: 'Kate Brown',
-    dateOfBirth: 2010-03-01T00:00:00.000Z,
-    married: false,
-    kids: 0
-  }
-]
-```
-
-So it could be specified both ways, and the output will be the same.
-
-First, we'll look at the first approach, then the second.
-
-## Specify as 2D Array
-
-Let's say you prefer specifying sheet contents as a 2D array. We call it "sheet data".
+Example:
 
 ```js
 const sheetData = [
-  ['Name', 'Date of Birth', 'Married', 'Kids'],
-  ['John Smith', 1995-01-01T00:00:00.000Z, true, 3],
-  ['Kate Brown', 2010-03-01T00:00:00.000Z, false, 0]
+  ['A','B','C'], // 1st row
+  ['x',123,true], // 2nd row
+  ['y',456,false] // 3rd row
 ]
 ```
 
-It must be an array of rows. Each row must be an array of cells. Each cell should be represented by a value — `string`, `number`, `boolean` or `Date` — or be `null` in case it's empty.
+Output file:
 
-Pass "sheet data" to the default exported function, and it will create an `.xslx` file from it.
+| A | B | C |
+| - | - | - |
+| x | 123 | TRUE |
+| y | 456 | FALSE |
+
+Code (Node.js):
 
 ```js
 import writeExcelFile from 'write-excel-file/node'
@@ -168,195 +132,47 @@ import writeExcelFile from 'write-excel-file/node'
 await writeExcelFile(sheetData).toFile('/path/to/output-file.xlsx')
 ```
 
-\* We `import` the function from `write-excel-file/node` because we plan to run it in Node.js. See [all supported environments](#import).
+For some data cells, it might be required to customize their appearance or output format. In that case, a cell could be represented by an object with properties:
 
-If you'd like to create an `.xlsx` file with multiple sheets, you could do so by specifying each sheet's name and data:
+* `value` — cell value
+* (optional) `type` — cell value type; if not specified, will be derived from `value`
+* (optional) [cell options](#cell-options) such as style properties or output `format`
 
-```js
-await writeExcelFile([
-  { sheet: 'Sheet 1', data: sheetData1 },
-  { sheet: 'Sheet 2', data: sheetData2 }
-]).toFile(...)
-```
-
-## Specify as Objects
-
-Very often you just need to output an array of JSON objects to an `.xlsx` file, and you know which property should go into which column.
-
-For example, suppose that you've got these JSON objects:
-
-```js
-const objects = [
-  { name: 'John Smith', dateOfBirth: 2000-01-05T00:00:00.000Z },
-  { name: 'Kate Brown', dateOfBirth: 2005-04-03T00:00:00.000Z }
-]
-```
-
-From which you'd like to create this kind of spreadsheet:
-
-| Name | Date of Birth |
-| - | - |
-| John Smith | 1/5/2000 |
-| Kate Brown | 4/3/2005 |
-
-And to do that, you just need to tell it how to map the objects' properties to those columns:
-
-```js
-const columns = [
-  {
-    header: 'Name',
-    value: object => object.name
-  },
-  {
-    header: 'Date of Birth',
-    value: object => object.dateOfBirth
-  }
-]
-```
-
-And the code will look like this:
-
-```js
-await writeExcelFile(objects, { columns }).toFile(...)
-```
-
-As shown above, each column should be specified as an object with properties:
-
-* (optional) `header` — describes the column header cell
-  * Either a string or a cell object (more on cell objects later)
-* (optional) `width` — column width (in characters)
-  * A number
-* `value` — get the value for each (non-header) cell in this column
-  * A function of two arguments — `object` and `objectIndex` — that returns a cell value
-* (optional) `type` — sets the Excel type for all (non-header) cells in this column
-  * `String`, `Number`, `Boolean`, `Date` or `"Formula"`
-  * When not specified, will be derived from each cell's `value`
-  * Can be used for empty cells
-
-If you'd like to create an `.xlsx` file with multiple sheets, you could do so by specifying each sheet's name and objects:
-
-```js
-await writeExcelFile([
-  { sheet: 'Sheet 1', objects: sheet1Objects, columns: sheet1Columns },
-  { sheet: 'Sheet 2', objects: sheet2Objects, columns: sheet2Columns }
-]).toFile(...)
-```
-
-<!--
-* (optional) `cell` — get the cell object for each (non-header) cell in this column
-  * (more on cell objects later)
-  * Replaces `value` and `type` properties
--->
-
-<!-- * `cell` — describes each (non-header) cell in this column -->
-  <!-- * A function of two arguments — `object` and `objectIndex` — that returns a cell value or a cell object -->
-
-## Cell Style (for 2D Array)
-
-If you need to customize the visual style of some cells, or their output format, then specify those cells as objects with properties:
-
-* `value` — cell value of any supported kind: `123`, `"abc"`, `true`, etc
-* (optional) `type` — cell type; if not specified, will be derived from the `value`
-* (optional) style [properties](#style) — `color`, `backgroundColor`, etc
-* (optional) `format` [property](#format) — `"0.00%"`, `"mm/dd/yy"`, etc
-
-For example, suppose that you'd like to create this kind of a spreadsheet:
-
-| Order ID | Amount |
-| - | - |
-| 1 | $1,234.56 (in red) |
-| 2 | $789.00 |
-
-Here, `Order ID` is a regular number, but `Amount` number should be formatted in US Dollars. Also, the `Amount` number in the first row should be highlighted in red.
-
-For that, sheet data should be:
+Here's an example where "Amount" column values are displayed as US Dollar currency, and highlighted in yellow where the value exceeds $1000.
 
 ```js
 [
   ['Order ID', 'Amount'],
-  [1, { value: 1234.56, format: '[$$-409]#,##0.00', color: '#FF0000' }],
+  [1, { value: 1234.56, format: '[$$-409]#,##0.00', backgroundColor: '#FFFF00' }],
   [2, { value: 789, format: '[$$-409]#,##0.00' }]
 ]
 ```
 
-## Cell Style (for Objects)
+Output:
 
-If you need to customize the visual style of some of the `columns`, or their output format, then replace their `value` and `type` properties with a singe `cell` property. The `cell` property should be a function that returns a cell object. As shown in the previous section, a cell object can be used to specify both visual style and output format.
+| Order ID | Amount |
+| - | - |
+| 1 | $1,234.56 |
+| 2 | $789.00 |
 
-```js
-const columns = [
-  // 1st column: "Name"
-  {
-    // Header cell:
-    header: {
-      value: 'Name',
-      // Style:
-      fontWeight: 'bold'
-    },
-    // Every non-header cell:
-    cell: (object) => ({
-      value: object.name,
-      // Style:
-      color: 'red'
-    })
-  },
-
-  // 2nd column: "Date of Birth"
-  {
-    // Header cell:
-    header: {
-      value: 'Date of Birth',
-      // Style:
-      fontWeight: 'bold'
-    },
-    // Every non-header cell:
-    cell: (object) => ({
-      value: object.dateOfBirth,
-      // Custom format:
-      format: 'm/d/yyyy'
-    })
-  }
-]
-```
-
-## Cell Type
-
-A cell object could also specify a `type` property — the Excel type of the cell. When not specified, it will be automatically derived from the `value` property, or will default to `String` if the `value` is empty or not supported.
+The `type` property of a cell object is optional because it will be automatically derived from the `value` property, or will default to `String` if the `value` is empty or not supported.
 
 Possible `type`:
-* `String` — Example: `type: String` and `value: 'Text'`
-* `Number` — Example: `type: Number` and `value: 123`
-* `Boolean` — Example: `type: Boolean` and `value: true`
-* `Date` — Example: `type: Date` and `value: new Date()`
-* `'Formula'` — Example: `type: 'Formula'` and `value: '=AVERAGE(A1:A10)'`
+* `String` — `type: String` and `value: 'Text'`
+* `Number` — `type: Number` and `value: 123`
+* `Boolean` — `type: Boolean` and `value: true`
+* `Date` — `type: Date` and `value: new Date()`
+* `'Formula'` — `type: 'Formula'` and `value: '=AVERAGE(A1:A10)'`
 
-## Column Widths (for 2D Array)
-
-To set column widths (although in "characters" rather than in "pixels"), pass a `columns` option:
-
-```js
-// Set Column #3 width to "20 characters".
-const columns = [
-  {},
-  {},
-  { width: 20 }, // in characters
-  {}
-]
-
-await writeExcelFile(sheetData, { columns }).toFile(...)
-```
-
-## Column Widths (for Objects)
-
-Same as for 2D array, each of the `columns` can specify a `width` property.
+And while `sheetData` argument provides the ultimate control and flexibility, most people just need to quickly output a list of JSON objects to an `.xlsx` file, so there's an [easy way](#convert-objects-to-sheet-data) to do so.
 
 ## Import
 
 This package provides a separate `import` path for each different environment, as described below.
 
-### `write-excel-file/browser`
+### Browser
 
-Writes an `.xlsx` file in a browser.
+`write-excel-file/browser`
 
 Example 1: Write `sheetData` to a file called `file.xlsx` and trigger a "Save as" file dialog so that the user could save the file to their disk.
 
@@ -372,9 +188,9 @@ Example 2: Write `sheetData` to a [`Blob`](https://developer.mozilla.org/en-US/d
 const blob = await writeExcelFile(sheetData).toBlob()
 ```
 
-### `write-excel-file/node`
+### Node.js
 
-Writes an `.xlsx` file in Node.js.
+`write-excel-file/node`
 
 Example 1: Write `sheetData` to a file at path `/path/to/output-file.xlsx`.
 
@@ -434,9 +250,11 @@ Workaround for AWS SDK v2: write `sheetData` to a `Buffer` instead of a `Stream`
 Workaround for AWS SDK v3: use [`Upload`](https://github.com/aws/aws-sdk-js/issues/2961#issuecomment-868352176) class from `@aws-sdk/lib-storage` package instead of `PutObjectCommand` from `@aws-sdk/client-s3` package.
 </details>
 
-### `write-excel-file/universal`
+### Universal
 
-Writes an `.xlsx` file in any supported environment, such as a browser or Node.js, but the output is limited to either an [`ArrayBuffer`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer) or a [`Blob`](https://developer.mozilla.org/en-US/docs/Web/API/Blob).
+`write-excel-file/universal`
+
+This one works both in a web browser and Node.js. It can only write `sheetData` to a [`Blob`](https://developer.mozilla.org/en-US/docs/Web/API/Blob), which could be a bit less convenient for general use.
 
 ```js
 import writeExcelFile from 'write-excel-file/universal'
@@ -444,9 +262,144 @@ import writeExcelFile from 'write-excel-file/universal'
 const blob = await writeExcelFile(sheetData).toBlob()
 ```
 
-### `write-excel-file/universal-single-thread`
+## Column Widths
 
-Same as `write-excel-file/universal` but doesn't use workers. Can be used in environments that don't support workers, such as: CloudFlare Workers, Vercel Edge Functions, AWS Low Latency Runtime.
+One could set column widths (in "characters" rather than in "pixels") by passing `columns` option:
+
+```js
+// Set Column #3 width to "20 characters".
+const columns = [
+  {},
+  {},
+  { width: 20 }, // in characters
+  {}
+]
+
+await writeExcelFile(sheetData, { columns }).toFile(...)
+```
+
+## Convert Objects To Sheet Data
+
+Usually, there's a list of `objects` that should be written to an `.xlsx` file.
+
+One could easily convert such `objects` to `sheetData` by passing an additional parameter called `columns` which should describe the list of columns in the output `.xlsx` file.
+
+Each column should be an object with properties:
+
+* (optional) `header` — describes the column header cell
+  * Either a string or a cell object
+* `cell` — describes each (non-header) cell in this column
+  * A function of two arguments — `object` and `objectIndex` — that returns a cell object
+* (optional) `width` — column width (in characters)
+
+Example:
+
+```js
+// These objects should be written to an `.xlsx` file
+const objects = [
+  {
+    name: 'John Smith',
+    dateOfBirth: new Date(Date.UTC(2000, 1 - 1, 5)),
+    income: 120000,
+    married: true
+  },
+  {
+    name: 'Kate Brown',
+    dateOfBirth: new Date(Date.UTC(2005, 4 - 1, 3)),
+    income: 60000,
+    married: false
+  }
+]
+```
+
+```js
+// These columns should be written to the `.xlsx` file
+const columns = [
+  {
+    header: getHeader('Name'),
+    cell: (person) => ({
+      value: person.name
+    }),
+    width: 20 // `width` is optional and is measured in characters
+  },
+  {
+    header: getHeader('Date of Birth'),
+    cell: (person) => ({
+      value: person.dateOfBirth,
+      type: Date, // `type` is optional and will be derived from `value`
+      format: 'mm/dd/yyyy'
+    })
+  },
+  {
+    header: getHeader('Income'),
+    cell: (person) => ({
+      value: person.income,
+      type: Number, // `type` is optional and will be derived from `value`
+      format: '#,##0.00'
+    })
+  },
+  {
+    header: getHeader('Married'),
+    cell: (person) => ({
+      value: person.married,
+      type: Boolean // `type` is optional and will be derived from `value`
+    })
+  }
+]
+
+// Helper function: creates a header cell object
+const getHeader = (text) => ({
+  value: text,
+  fontWeight: 'bold'
+})
+```
+
+```js
+await writeExcelFile(objects, { columns }).toFile(...)
+```
+
+will write the following `sheetData`:
+
+```js
+[
+  [
+    { value: 'Name', fontWeight: 'bold' },
+    { value: 'Date of Birth', fontWeight: 'bold' },
+    { value: 'Income', fontWeight: 'bold' },
+    { value: 'Married', fontWeight: 'bold' }
+  ],
+  [
+    { value: 'John Smith' },
+    { value: 2000-01-05T00:00:00.000Z, type: Date, format: 'mm/dd/yyyy' },
+    { value: 120000, type: Number, format: '#,##0.00' },
+    { value: true, type: Boolean }
+  ],
+  [
+    { value: 'Kate Brown' },
+    { value: 2005-04-03T00:00:00.000Z, type: Date, format: 'mm/dd/yyyy' },
+    { value: 60000, type: Number, format: '#,##0.00' },
+    { value: false, type: Boolean }
+  ]
+]
+```
+
+| Name       | Date of Birth | Income      | Married |
+| -----------| ------------- | ----------- | ------- |
+| John Smith | 5/1/2000      | $120,000.00 | TRUE    |
+| Kate Brown | 4/3/2005      | $60,000.00  | FALSE   |
+
+P.S. Passing `objects` and `columns` is just a shortcut for first using `getSheetData()` function to convert `objects` to `sheetData` and then writing `sheetData` to an `.xlsx` file.
+
+```js
+import writeExcelFile, { getSheetData } from 'write-excel-file/node'
+
+// Convert `objects` to `sheetData`.
+const sheetData = getSheetData(objects, columns)
+
+// Write `sheetData` to an `.xslx` file.
+// Also pass the `columns` here to apply the column `width`.
+await writeExcelFile(sheetData, { columns }).toFile(...)
+```
 
 ## Cell Options
 
@@ -474,11 +427,11 @@ Below are some of the commonly used `Number` formats.
   * `0%` — Percents. Example: `30%`.
   * `0.00%` — Percents with 2 decimal places. Example: `30.00%`.
 
-All `Date` cells must specify a `format`, unless a default [`dateFormat`](#sheet-options) option has been specified.
+All `Date` cells are required to specify a `format`, unless a default [`dateFormat`](#sheet-options) option has been specified.
 
   * `mm/dd/yy` — US date format. Example: `12/31/00` for December 31, 2000.
-  * `mmm d yyyy` — Example: `Dec 31 2000`.
-  * `d mmmm yyyy` — Example: `31 December 2000`.
+  * `mmm d yyyy` — Example: `Dec 31 2000`.
+  * `d mmmm yyyy` — Example: `31 December 2000`.
   * `dd/mm/yyyy hh:mm AM/PM` — US date-time format. Example: `31/12/2000 12:30 AM`.
   * or any other format where:
 
@@ -580,72 +533,25 @@ The following options are not specific to any particular sheet and apply to the 
 
 These options can be passed after any other arguments, i.e. as a third argument when writing a single-sheet file or as a second argument when writing a multi-sheet file.
 
-## Multiple Sheets' Options
+## Multiple Sheets
 
-If you'd like to output an `.xlsx` file with multiple sheets, you'd have to specify the `data` and the `options` for each sheet separately as `{ data: Row[], ...options?: SheetOptions }`.
+To create an `.xlsx` file with multiple sheets, instead of passing `sheetData` as the first argument and `sheetOptions` as the second argument, pass an array of objects of shape `{ data: SheetData, ...options?: SheetOptions }` as the first argument.
 
 ```js
 await writeExcelFile([
   {
     data: data1,
-    // Options:
     sheet: 'Sheet 1',
     columns: columns1,
-    orientation: 'portrait',
-    stickyRowsCount: 1,
-    ...
+    stickyRowsCount: 1
   },
   {
     data: data2,
-    // Options:
     sheet: 'Sheet 2',
     columns: columns2,
-    orientation: 'landscape',
-    stickyColumnsCount: 1,
-    ...
+    stickyColumnsCount: 1
   }
 ]).toFile(...)
-```
-
-## Workers
-
-This package uses [workers](https://developer.mozilla.org/docs/Web/API/Web_Workers_API/Using_web_workers) for multi-threading when unzipping an `.xlsx` file (except Node.js).
-
-But if you have an issue with workers, you can just turn them off by passing a `worker: false` option, and it will switch to single-threaded mode.
-
-```js
-await writeExcelFile(sheetData, { worker: false }).toFile(...)
-```
-
-## Workers and Content Security Policy
-
-There're some websites that choose to define a strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs. If your website does that, then you might get an error:
-
-> Content-Security-Policy: The page's settings blocked a worker script (worker-src) at blob:… because it violates the following directive: "…"
-
-To fix it, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
-
-```
-Content-Security-Policy: worker-src 'self' blob:
-```
-
-And if you don't feel like doing that, you can just [disable workers](#workers).
-
-## Convert Objects To 2D Array
-
-As shown previously, one could pass an array of JSON objects, and those will be automatically converted to "sheet data" (2D array) according to the `columns` parameter.
-
-Passing objects and `columns` is just a shortcut for first using `mapObjectsToDataRows()` function to convert objects to sheet data, and then writing that sheet data to an `.xlsx` file.
-
-```js
-import writeExcelFile, { mapObjectsToDataRows } from 'write-excel-file/node'
-
-// Step 1. Convert `objects` to `sheetData`.
-const sheetData = mapObjectsToDataRows(objects, columns)
-
-// Step 2. Write `sheetData` to an `.xslx` file.
-// Additionally, pass the `columns` parameter here to apply the column `width`.
-await writeExcelFile(sheetData, { columns }).toFile(...)
 ```
 
 ## Features
@@ -654,11 +560,11 @@ This package is quite minimal but at the same time quite extensible by providing
 
 ```js
 // Import a TypeScript interface called `Feature`.
-import type { Feature, FileContent } from 'write-excel-file/node'
+import type { Feature } from 'write-excel-file/node'
 
 // This is an implementation of a custom "feature".
 // It must implement the `Feature` TypeScript interface.
-const myCustomFeature: Feature<FileContent> = {
+const myCustomFeature: Feature = {
   ...
 }
 
@@ -680,7 +586,7 @@ An `.xlsx` file is really just a `*.zip` archive with the `.zip` file extension 
 
 When implementing a "feature", there're two approaches to modifying `*.xml` files: either by "raw" XML markup manipulation or by JSON attributes modification. A developer could choose whatever's more convenient.
 
-JSON attributes modification works on a per-element basis, but is only supported for `xl/worksheets/sheet{id}.xml` and `xl/workbook.xml` files. To use it, define a `transformElementAttributes()` or `transformElementContent()` function. See the TypeScript definition for more details.
+JSON attributes modification works on a per-element basis, but is only supported for `xl/worksheets/sheet{id}.xml` and `xl/workbook.xml` files. To use it, define a `transformElementAttributes(tagName, attributes: object, index?, options, properties): object` function. See the TypeScript definition for more details.
 
 When choosing "raw" XML markup manipulation, one could utilize the few ["helper" functions](https://gitlab.com/catamphetamine/write-excel-file/-/tree/main/source/xml) that are available for import from `write-excel-file/utility` subpackage — the built-in "features" use these same helper functions:
 
@@ -690,14 +596,13 @@ When choosing "raw" XML markup manipulation, one could utilize the few ["helper"
 * `getOpeningTagMarkup('tag', { attribute: 'value' })` — Returns XML for an opening `<tag>` with given attributes.
 * `getClosingTagMarkup('tag')` — Returns XML for a closing `</tag>`.
 * `getSelfClosingTagMarkup('tag', { attribute: 'value' })` — Returns XML for a self-closing `<tag/>` with given attributes.
-* `insertElementMarkupAccordingToOrderOfSiblings(xml, elementXml, orderOfSiblings, 'parentTagName', ...)` — Inserts a given markup of a single element in a given `xml` string at a given "path" of parent element(s) while maintaining a pre-defined of siblings.
+* `insertElementMarkupAccordingToOrderOfSiblings(xml, elementXml, orderOfSiblings, 'parentTagName1', ...)` — Inserts a given markup of a single element in a given `xml` string at a given "path" of parent element(s) while maintaining a pre-defined of siblings.
   * Use this function whenever inserting a new element in an `.xml` file. The reason is that `.xlsx` file format is extremely sensitive to the order of elements, and maintaining the correct order of siblings is essential to avoid a "corrupt file" error when opening the resulting file in a spreadsheet viewer application.
-  * They say that the correct order of siblings is specified in the XML "schemas" (`.xsd` files) in "Part 4" of the [ECMA-376 Office Open XML File Formats](https://en.wikipedia.org/wiki/Office_Open_XML)" specification. I didn't check it out though because that whole thing looks extremely convoluted. What I did instead is I asked Google AI about "xlsx sheet.xml elements order" and it did output some list that I used as a reference. In order to not have to google for the correct order of siblings every time, I put it in a utility function called `getOrderOfSiblings()`. Although, it only returns the order of siblings for just the top-level tags of a few commonly-encountered `.xml` files.
-  * Example: `insertElementMarkupAccordingToOrderOfSiblings(xml, '<child1/>', ['child1', 'child2', 'child3'], 'parent')` will insert `<child1/>` inside the first `<parent>` element in the `xml` string.
-  * Optionally, the insertion "path" could be specified in more detail by passing not just a single parent tag name but a chain of parent tag names that works its way up. For example, `insertElementMarkupAccordingToOrderOfSiblings(xml, '<child1/>', ['child1', 'child2', 'child3'], 'parent1', 'parent2')` will insert `<child1/>` inside the first `<parent1>` element of the first `<parent2>` element in the `xml` string.
-  * In case of using `getOrderOfSiblings()` function, there's a shortcut: `insertElementMarkupAccordingToOrderOfSiblings(xml, fileName, 'parent2', 'parent1', '<child1/>')`. It will insert `<child1/>` inside the first `<parent1>` element of the first `<parent2>` element in the `xml` string.
+  * They say that the order of siblings is specified in XML "schemas" (`.xsd` files) in "Part 4" of the [ECMA-376 Office Open XML File Formats](https://en.wikipedia.org/wiki/Office_Open_XML)" specification. I personally didn't even bother checking because this whole "specification" thing already looks needlessly convoluted. Anyway, I asked Google's AI for "xlsx sheet.xml elements order" and it did output some kind of a list — a slightly different one depending on the exact wording — which I used as a loose reference and it seemed to fix those pesky "corrupt file" errors, so you could do the same.
+  * Example: `insertElementMarkupAccordingToOrderOfSiblings(xml, '<child1/>', ['child1', 'child2', 'child3'], 'parent1')` will insert `<child1/>` inside the first `<parent1>` element in the `xml` string.
+  * Optionally, the insertion "path" could be specified in more detail by passing not just a single parent tag name but a chain of parent tag names. For example, `insertElementMarkupAccordingToOrderOfSiblings(xml, '<child1/>', ['child1', 'child2', 'child3'], 'parent1', 'parent2')` will insert `<child1/>` inside the first `<parent1>` element of the first `<parent2>` element in the `xml` string.
 * `getOrderOfSiblings(fileName, 'parentTagName1', ...)` — One could use it to get the `orderOfSiblings` argument for `insertElementMarkupAccordingToOrderOfSiblings()` function.
-  * The list of file names or tag names supported by this function is nowhere near complete, so don't rely on it too much. Currently, it only supports 3 file names, and in those files it only supports the top-level tags. The file names are: `xl/workbook.xml`, `xl/styles.xml` and `xl/worksheets/sheet{id}.xml`.
+  * The list of file names or tag names supported by this function is nowhere near complete, so don't rely on it too much. Currently, it only supports 3 file names, and only the top-level tags in those files.
 * `replaceElement(xml, element, replacementXml)` — Replaces `element` with a given substring.
 * `getMarkupInsideElement(xml, element)` — Returns the XML inside a given `element`.
 * `setMarkupInsideElement(xml, element, replacementXml)` — Replaces the XML inside a given `element`.
@@ -707,7 +612,7 @@ When choosing "raw" XML markup manipulation, one could utilize the few ["helper"
 * `sanitizeAttributeValue('value')` — "Sanitizes" a string for output as an attribute value. Removes any illegal characters. Escapes any "special" characters.
 * `sanitizeTextContent('text')` — "Sanitizes" a string for output as text content of an XML element. Removes any illegal characters. Escapes any "special" characters.
 * `getCellAddress(rowIndex, columnIndex)` — Converts cell row and column indexes to an address like `A1`, `B2`, etc.
-* `convertDateToSerialNumber(date)` — Converts a `Date` to an XLSX ["serial number"](https://support.microsoft.com/en-us/office/date-systems-in-excel-e7fe7167-48a9-4b96-bb53-5612a800b487).
+* `convertDateToSerialNumber(date)` — Converts a `Date` to an XLSX ["serial number"](https://support.microsoft.com/en-us/office/date-systems-in-excel-e7fe7167-48a9-4b96-bb53-5612a800b487).
 
 For an example of a "feature" implementation see [`./source/xlsx/features`](https://gitlab.com/catamphetamine/write-excel-file/-/tree/main/source/xlsx/features) directory of the code repository. Also see the definition of the `Feature` TypeScript interface in `./index.d.ts` file and also see `./types/features` directory for TypeScript definitions of the built-in "features". Also, see an [example](https://gitlab.com/catamphetamine/write-excel-file/-/blob/main/README_FEATURE_SENSITIVITY_LABEL.md) that adds a "sensitivity label" feature.
 
@@ -725,7 +630,7 @@ P.S. When implementing a "feature", don't rely too much on the `.xlsx` file cont
 
 P.P.S. Also note that the `.xlsx` document specification (officially called "[ECMA-376 Office Open XML File Formats](https://en.wikipedia.org/wiki/Office_Open_XML)") dictates a specific order of each and every XML element, and breaking that order will result in a "corrupt file" error when opening the file in a spreadsheet viewer application.
 
-Summary: This package intentionally offloads any non-essential stuff to custom "features". The reason is to prevent this package from growing into a monster of a software that Excel is. Modularity is the only way to combat complexity. Bend under the pressure of merging "just this one" "small" feature that a particular for-profit company really needs in order to please their bosses and eventually the package turns into an unmaintainable bloated mess. Consider how you even got here — a myriad of feature-complete alternatives exist out there and yet you preferred this one for some reason. The less the "core" is, the less intention I'd have to "abandon" maintaining this software.
+Summary: This package intentionally offloads any non-essential stuff to custom "features". The reason is to prevent this package from growing into a monster of a software that Excel is. Modularity is the only way to combat complexity. Bend under the pressure of merging "just this one" "small" feature that a particular for-profit company really needs in order to please their bosses and eventually the package turns into an unmaintainable bloated mess. Consider how you even got here — a myriad of feature-complete alternatives exist out there and yet you preferred this one for some reason. The less the "core" is, the less intention I'd have to "abandon" maintaining this software.
 </details>
 
 ######
@@ -734,32 +639,6 @@ Here're some of the third-party features submitted by other developers.
 
 * [`@onparallel/write-excel-file-data-validation`](https://www.npmjs.com/package/@onparallel/write-excel-file-data-validation) — Adds interactive user input "data validation" when editing a spreadsheet: choosing a value from a [pre-defined list](https://www.youtube.com/shorts/9GX3kbfWxj0), restricting a numeric/integer/date/time value to a [certain range](https://www.youtube.com/shorts/pysK1Z0YJNk), adding [text length](https://www.youtube.com/shorts/9leDTxRNUA0) constraints, or validating user input using custom [formulas](https://www.youtube.com/watch?v=bDXQy60BcT4) in "tricky" cases.
 * [`@onparallel/write-excel-file-hide-rows-and-columns`](https://www.npmjs.com/package/@onparallel/write-excel-file-hide-rows-and-columns) — Allows hiding certain rows or columns.
-
-## Document Properties ("Advanced Properties", "Metadata")
-
-An `.xlsx` file can include metadata such as title, subject, author's name, tags, creation date, [etc](https://www.youtube.com/watch?v=Ysy-fIn5Jxk).
-
-<details>
-<summary>To add metadata, use <code>MetaFeature</code>.</summary>
-
-######
-
-```js
-import { MetaFeature } from 'write-excel-file/features'
-
-const documentProperties = {
-  title: 'Annual Report',
-  subject: 'Numbers & Graphs',
-  creator: 'John Smith',
-  keywords: 'report, accounting, annual',
-  created: new Date()
-}
-
-await writeExcelFile(sheetData, sheetOptions, {
-  features: [MetaFeature(documentProperties)]
-}).toFile(...)
-```
-</details>
 
 ## Images
 
@@ -841,7 +720,7 @@ A conditional formatting rule is defined by properties:
 
 * `cells` — An object specifying a cell range that the rule could be applied to, i.e. it limits the bounds of the rule.
   * `from` — Top-left cell
-  * `to` — Bottom-right cell
+  * `to` — Bottom-right cell
   * Each cell is defined by:
     * `row` — Row number (starting from `1`)
     * `column` — Column number (starting from `1`)
@@ -870,40 +749,16 @@ A conditional formatting rule is defined by properties:
 P.S. When viewing a spreadsheet, if multiple conditional formatting rules "conflict" over the same cell, only the first rule to match the condition will be applied to that cell.
 </details>
 
-## Performance
-
-Here're the results of writing sample `.xlsx` files of different size:
-
-|File Size| Browser  | Node.js  |
-|---------|----------|----------|
-|   1 MB  | 0.2 sec. | 0.2 sec. |
-|  10 MB  | 1.5 sec. | 1.5 sec. |
-|  50 MB  | 8.0 sec. | 8.0 sec. |
-
-To run the benchmark in Node.js, clone the repository, run `npm install` and then `npm run test:benchmark`.
-
-To run the benchmark in a web browser, open `benchmark.html` page.
-
-#### Under the Hood
-
-How it works is it first creates a bunch of `.xml` files from spreadsheet data and then compresses those `.xml` files into an `.xlsx` archive, which is just a `.zip` archive with an `.xlsx` "file extension".
-
-The XML generation part is "asynchronous" in Node.js and "synchronous" in web browsers.
-
-The zipping part is "asynchronous" in Node.js and conditionally "asychronous" in web browsers (i.e. it is "asynchronous" only for `.xml` files larger than `160 KB`).
-
 ## Browser Support
 
-This package uses [web workers](https://caniuse.com/webworkers), so any web browsers released since around 2011 are considered supported, perhaps even Internet Explorer 10, although I didn't really check.
-
-<!-- Note that Internet Explorer doesn't support [`Promise`](https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Promise)s, so you'd have to include a [polyfill](https://www.npmjs.com/package/promise-polyfill) for them. -->
+An `.xlsx` file is just a `.zip` archive with an `.xslx` file extension. This package uses [`fflate`](https://www.npmjs.com/package/fflate) for `.zip` compression. See `fflate`'s [browser support](https://www.npmjs.com/package/fflate#browser-support) for further details.
 
 ## CDN
 
 To include this library directly via a `<script/>` tag on a page, one can use any npm CDN service, e.g. [unpkg.com](https://unpkg.com) or [jsdelivr.com](https://jsdelivr.com)
 
 ```html
-<script src="https://unpkg.com/write-excel-file@[version]/bundle/write-excel-file.min.js"></script>
+<script src="https://unpkg.com/write-excel-file@1.x/bundle/write-excel-file.min.js"></script>
 
 <script>
   writeXlsxFile(data, { fileName: 'file.xlsx' })

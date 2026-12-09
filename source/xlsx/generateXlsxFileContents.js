@@ -10,11 +10,10 @@ import generateSheetXmlRels, { getDrawingRelationshipXml } from './files/sheet.x
 import generateSharedStringsXml from './files/sharedStrings.xml.js'
 import generateStylesXml from './files/styles.xml.js'
 
-import getArguments from '../export/getArguments.js'
-
 import getFeatures from './getFeatures.js'
+import validateSheetData from './validateSheetData.js'
 import initializeSheets from './initializeSheets.js'
-import mapObjectsToDataRows from '../mapObjectsToDataRows/mapObjectsToDataRows.js'
+import getSheetData from '../getSheetData/getSheetData.js'
 
 import getWrittenFiles from './helpers/features/getWrittenFiles.js'
 import isObject from './helpers/isObject.js'
@@ -97,9 +96,7 @@ export default function generateXlsxFileContents(arg1, arg2, arg3) {
   for (const { sheetId, sheetXmlParameters } of sheets) {
     const sheetOptions = sheetsOptions[sheetIndex]
 
-    const sheetXml = generateSheetXml(sheetXmlParameters, { streaming: false }, features)
-
-    files[`xl/worksheets/sheet${sheetId}.xml`] = sheetXml
+    files[`xl/worksheets/sheet${sheetId}.xml`] = generateSheetXml(sheetXmlParameters, features)
 
     files[`xl/worksheets/_rels/sheet${sheetId}.xml.rels`] = generateSheetXmlRels({
       sheetIndex,
@@ -185,6 +182,56 @@ function validateFilePath(path) {
 function validateFileContent(path, content) {
   if (!content) {
     throw new Error(`File \`content\` not specified: ${path}`)
+  }
+}
+
+function getArguments(arg1, arg2, arg3) {
+  if (Array.isArray(arg1)) {
+    if (arg1.length === 0 || Array.isArray(arg1[0])) {
+      // `arg1` is `SheetData`
+      validateSheetData(arg1)
+      // Validate that a developer is not using the legacy way of writing multiple sheets.
+      if (Array.isArray(arg1[0]) && arg1.length > 0 && Array.isArray(arg1[0][0])) {
+        throw new Error('In order to write multiple sheets, pass an array of sheet objects')
+      }
+      return {
+        sheets: [{
+          data: arg1,
+          options: arg2 || {}
+        }],
+        options: arg3 || {}
+      }
+    } else if (isObject(arg1[0])) {
+      // `arg1` is either `Sheet[]` or `Object[]`
+      // Validate that a developer is not using a legacy parameter `schema`.
+      if (isObject(arg2) && Array.isArray(arg2.schema)) {
+        throw new Error('`schema` parameter was removed, use `columns` parameter instead')
+      }
+      if (isObject(arg2) && Array.isArray(arg2.columns)) {
+        // `arg1` is `Object[]`.
+        // Don't remove `columns` property from `arg2` because it's still required there
+        // to apply the column `width`.
+        return getArguments(getSheetData(arg1, arg2.columns), arg2, arg3)
+      }
+      // `arg1` is `Sheet[]`
+      return {
+        sheets: arg1.map(({ data, ...options }) => {
+          if (!data) {
+            throw new Error('`data` property is required for each sheet')
+          }
+          validateSheetData(data)
+          return {
+            data,
+            options: options || {}
+          }
+        }),
+        options: arg2 || {}
+      }
+    } else {
+      throw new Error('Invalid first argument: must be either sheet data — an array of arrays — or an array of sheet objects')
+    }
+  } else {
+    throw new Error('Invalid first argument: must be an array')
   }
 }
 

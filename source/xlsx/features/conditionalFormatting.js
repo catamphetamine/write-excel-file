@@ -8,6 +8,7 @@ import getBorderXml from '../helpers/getBorderXml.js'
 import hasFont from '../helpers/hasFont.js'
 import getFontXml from '../helpers/getFontXml.js'
 import getCellAddress from '../helpers/getCellAddress.js'
+import getOrderOfSiblings from '../helpers/getOrderOfSiblings.js'
 
 export default {
 	files: {
@@ -22,9 +23,9 @@ export default {
 						const conditionalFormattingRulesXml = getConditionalFormattingRulesXml(conditionalFormatting)
 						return insertElementMarkupAccordingToOrderOfSiblings(
 							xml,
-							'xl/worksheets/sheet{id}.xml',
-							'worksheet',
-							conditionalFormattingRulesXml
+							conditionalFormattingRulesXml,
+							getOrderOfSiblings('xl/worksheets/sheet{id}.xml', 'worksheet'),
+							'worksheet'
 						)
 					}
 					return xml
@@ -212,10 +213,10 @@ function getConditionalFormattingStylesXml(sheetsConditionalFormatting) {
 					// doesn't support setting custom `fontFamily` or `fontSize` for some weird reason.
 					// https://github.com/catamphetamine/write-excel-file/pull/10#issuecomment-3960778016
 					if (fontFamily) {
-						throw new Error('Conditional formatting: `fontFamily` not allowed')
+						throw new Error('Conditional formatting can\'t be used to override font family')
 					}
 					if (typeof fontSize === 'number') {
-						throw new Error('Conditional formatting: `fontSize` not allowed')
+						throw new Error('Conditional formatting can\'t be used to override font size')
 					}
 					xml += getFontXml(font)
 				}
