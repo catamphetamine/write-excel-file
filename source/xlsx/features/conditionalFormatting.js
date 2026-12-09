@@ -9,6 +9,9 @@ import hasFont from '../helpers/hasFont.js'
 import getFontXml from '../helpers/getFontXml.js'
 import getCellAddress from '../helpers/getCellAddress.js'
 import getOrderOfSiblings from '../helpers/getOrderOfSiblings.js'
+import getXlsxColorForHexColor from '../helpers/getXlsxColorForHexColor.js'
+import sanitizeAttributeValue from '../../xml/sanitizeAttributeValue.js'
+import isDataBarConditionalFormattingRule from '../helpers/isDataBarConditionalFormattingRule.js'
 
 export default {
 	files: {
@@ -34,8 +37,13 @@ export default {
 
 			'xl/styles.xml': {
 				insert: (sheetsOptions) => {
-					const sheetsConditionalFormatting = sheetsOptions.map(sheetOptions => sheetOptions.conditionalFormatting)
-					if (sheetsConditionalFormatting.some(Boolean)) {
+					// "Data bar" rules don't have a `style`, so they don't produce a `<dxf/>` element.
+					// A sheet whose rules are all "data bar" ones contributes nothing here.
+					const sheetsConditionalFormatting = sheetsOptions.map(sheetOptions => (
+						sheetOptions.conditionalFormatting &&
+						sheetOptions.conditionalFormatting.filter((rule) => !isDataBarConditionalFormattingRule(rule))
+					))
+					if (sheetsConditionalFormatting.some((rules) => rules && rules.length > 0)) {
 						return getConditionalFormattingStylesXml(sheetsConditionalFormatting)
 					}
 				}
@@ -54,13 +62,17 @@ function getConditionalFormattingRulesXml(conditionalFormattingRules) {
 				from,
 				to
 			},
-			condition: {
-				formula,
-				operator,
-				value,
-				value2
-			}
+			// A "data bar" rule has a `dataBar` property instead of a `condition` one.
+			condition,
+			dataBar
 		} = conditionalFormattingRule
+
+		const {
+			formula,
+			operator,
+			value,
+			value2
+		} = condition || NO_CONDITION
 
 		// Cell range example: "A1:C5"
 		const cellRange = getCellAddress(from.row - 1, from.column - 1) + ':' + getCellAddress(to.row - 1, to.column - 1)
@@ -88,7 +100,35 @@ function getConditionalFormattingRulesXml(conditionalFormattingRules) {
 		// There're a lot of possible `type`s of a `<cfRule/>`.
 		// The full list could be viewed by googling for "ST_CfType".
 
-		if (formula) {
+		if (dataBar) {
+			// A "data bar" rule draws a bar inside each cell of the range,
+			// with the length of the bar being proportional to the cell's value.
+			// It doesn't restyle the cell, so it doesn't have a `dxfId` attribute.
+			//
+			// `<cfvo/>` stands for "conditional format value object": the two of them
+			// define which value maps to an empty bar and which one maps to a full bar.
+			// `"min"` and `"max"` mean "the smallest / largest value in the range",
+			// which is what Excel itself defaults to when a user adds a data bar.
+			//
+			// This is the original ("2007") flavor of a data bar rather than the extended
+			// ("2010") one that adds gradients, borders and negative-value bars.
+			// The extended flavor lives in an `<extLst/>` element and requires generating
+			// a GUID for every rule, so it's not implemented here.
+			if (!dataBar.color) {
+				throw new Error(`A "data bar" conditional formatting rule requires a \`color\`:\n${JSON.stringify(conditionalFormattingRule, null, 2)}`)
+			}
+			xml += `<cfRule type="dataBar" priority="${priority}">`
+			xml += '<dataBar'
+			if (dataBar.showValue === false) {
+				xml += ' showValue="0"'
+			}
+			xml += '>'
+			xml += '<cfvo type="min"/>'
+			xml += '<cfvo type="max"/>'
+			xml += `<color rgb="${sanitizeAttributeValue(getXlsxColorForHexColor(dataBar.color))}"/>`
+			xml += '</dataBar>'
+			xml += '</cfRule>'
+		} else if (formula) {
 			xml += `<cfRule type="expression" dxfId="${dxfId}" priority="${priority}">`
 			xml += `<formula>${sanitizeTextContent(formula)}</formula>`
 			xml += '</cfRule>'
@@ -110,6 +150,8 @@ function getConditionalFormattingRulesXml(conditionalFormattingRules) {
 
 	return xml
 }
+
+const NO_CONDITION = {}
 
 function formatValue(value) {
 	if (typeof value === 'string') {

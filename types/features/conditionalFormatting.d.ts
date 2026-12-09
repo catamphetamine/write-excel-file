@@ -46,7 +46,7 @@ export type ConditionalFormattingCondition =
 // https://github.com/catamphetamine/write-excel-file/pull/10#issuecomment-3960778016
 interface ConditionalFormattingStyle extends Exclude<CellStylePropertiesUniversal, 'fontFamily' | 'fontSize'> {}
 
-export interface ConditionalFormatting {
+interface ConditionalFormattingCellRange {
 	cellRange: {
 		from: {
 			row: number,
@@ -57,11 +57,31 @@ export interface ConditionalFormatting {
 			column: number
 		}
 	};
+}
 
+export interface ConditionalFormattingWithStyle extends ConditionalFormattingCellRange {
 	condition: ConditionalFormattingCondition;
 
 	style: ConditionalFormattingStyle;
 }
+
+export interface ConditionalFormattingDataBarParameters {
+	// The color of the bar. Example: "#bfbfbf".
+	color: string;
+
+	// Pass `false` to draw the bar without printing the cell's value on top of it.
+	showValue?: boolean;
+}
+
+// A "data bar" rule draws a bar inside each cell of the range rather than restyling the cell,
+// so it has neither a `condition` nor a `style`.
+export interface ConditionalFormattingWithDataBar extends ConditionalFormattingCellRange {
+	dataBar: ConditionalFormattingDataBarParameters;
+}
+
+export type ConditionalFormatting =
+	ConditionalFormattingWithStyle |
+	ConditionalFormattingWithDataBar
 
 export interface ConditionalFormattingParameters {
 	conditionalFormatting?: ConditionalFormatting[];

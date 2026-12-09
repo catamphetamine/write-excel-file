@@ -598,6 +598,72 @@ export default {
 		}
 	},
 
+	'conditional-formatting-data-bar': {
+		args: () => [
+			data,
+			{
+				columns,
+				conditionalFormatting: [{
+					cellRange: {
+						from: {
+							row: 2,
+							column: 1
+						},
+						to: {
+							row: 3,
+							column: 1
+						}
+					},
+					dataBar: {
+						color: '#bfbfbf'
+					}
+				}]
+			}
+		]
+	},
+
+	'conditional-formatting-data-bar-and-style': {
+		args: () => [
+			data,
+			{
+				columns,
+				conditionalFormatting: [{
+					cellRange: {
+						from: {
+							row: 2,
+							column: 1
+						},
+						to: {
+							row: 3,
+							column: 1
+						}
+					},
+					dataBar: {
+						color: '#bfbfbf',
+						showValue: false
+					}
+				}, {
+					cellRange: {
+						from: {
+							row: 2,
+							column: 3
+						},
+						to: {
+							row: 3,
+							column: 3
+						}
+					},
+					condition: {
+						formula: '=$A2>200'
+					},
+					style: {
+						backgroundColor: '#cc0000'
+					}
+				}]
+			}
+		]
+	},
+
 	'conditional-formatting-background-color-red': {
 		args: () => [
 			data,

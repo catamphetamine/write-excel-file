@@ -749,6 +749,41 @@ A conditional formatting rule is defined by properties:
 P.S. When viewing a spreadsheet, if multiple conditional formatting rules "conflict" over the same cell, only the first rule to match the condition will be applied to that cell.
 </details>
 
+<details>
+<summary>A rule can also draw a <code>dataBar</code> inside the cells instead of restyling them.</summary>
+
+######
+
+A "data bar" fills each cell of the range with a bar whose length is proportional to that cell's value, relative to the smallest and largest values in the range. It is a way to make a column of numbers readable at a glance without adding a chart.
+
+```js
+const conditionalFormatting = [{
+  cellRange: {
+    from: {
+      row: 2,
+      column: 3
+    },
+    to: {
+      row: 100,
+      column: 3
+    }
+  },
+  dataBar: {
+    // The color of the bar.
+    color: '#bfbfbf',
+
+    // Pass `false` to draw the bar without printing the cell's value on top of it.
+    // Optional. Defaults to `true`.
+    showValue: true
+  }
+}]
+```
+
+A `dataBar` rule has neither a `condition` nor a `style`: it applies to every cell in the range.
+
+This is the original ("2007") flavor of a data bar. The extended ("2010") one that adds gradients, borders and bars for negative values is not supported.
+</details>
+
 ## Browser Support
 
 An `.xlsx` file is just a `.zip` archive with an `.xslx` file extension. This package uses [`fflate`](https://www.npmjs.com/package/fflate) for `.zip` compression. See `fflate`'s [browser support](https://www.npmjs.com/package/fflate#browser-support) for further details.

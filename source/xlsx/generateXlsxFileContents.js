@@ -11,6 +11,7 @@ import generateSharedStringsXml from './files/sharedStrings.xml.js'
 import generateStylesXml from './files/styles.xml.js'
 
 import getFeatures from './getFeatures.js'
+import isDataBarConditionalFormattingRule from './helpers/isDataBarConditionalFormattingRule.js'
 import validateSheetData from './validateSheetData.js'
 import initializeSheets from './initializeSheets.js'
 import getSheetData from '../getSheetData/getSheetData.js'
@@ -249,10 +250,18 @@ function setConditionalFormattingRulesGlobalIndexes(sheetsOptions) {
   return sheetsOptions.map((sheetOptions) => ({
     ...sheetOptions,
     conditionalFormatting: sheetOptions.conditionalFormatting &&
-      sheetOptions.conditionalFormatting.map((conditionalFormattingRule) => ({
-        ...conditionalFormattingRule,
-        // `++` operator returns the value before the increment.
-        _globalIndex: globalIndex++
-      }))
+      sheetOptions.conditionalFormatting.map((conditionalFormattingRule) => {
+        // A "data bar" rule doesn't reference a `<dxf/>` element, so it doesn't get an index.
+        // Skipping it here is what keeps the indexes of the other rules a dense `0, 1, 2, ...`
+        // sequence matching the `<dxf/>` elements written to "styles.xml" file.
+        if (isDataBarConditionalFormattingRule(conditionalFormattingRule)) {
+          return conditionalFormattingRule
+        }
+        return {
+          ...conditionalFormattingRule,
+          // `++` operator returns the value before the increment.
+          _globalIndex: globalIndex++
+        }
+      })
   }))
 }
