@@ -85,7 +85,7 @@ function getConditionalFormattingRulesXml(conditionalFormattingRules) {
 		// The `dxfId` attribute in ".xlsx" (OpenXML) files is a zero-based integer index (0, 1, 2, ...)
 		// referencing a specific differential format record (`<dxf>`) within the "styles.xml" file.
 		//
-		const dxfId = conditionalFormattingRule._globalIndex
+		const dxfId = conditionalFormattingRule._dxfId
 		//
 		// const dxfId = getConditionalFormattingRuleGlobalIndex({
 		// 	conditionalFormattingRuleIndex: i,
