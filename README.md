@@ -749,28 +749,6 @@ A conditional formatting rule is defined by properties:
 P.S. When viewing a spreadsheet, if multiple conditional formatting rules "conflict" over the same cell, only the first rule to match the condition will be applied to that cell.
 </details>
 
-## Performance
-
-Here're the results of writing sample `.xlsx` files of different size:
-
-|File Size| Browser  | Node.js  |
-|---------|----------|----------|
-|   1 MB  | 0.2 sec. | 0.2 sec. |
-|  10 MB  | 1.5 sec. | 1.5 sec. |
-|  50 MB  | 8.0 sec. | 8.0 sec. |
-
-To run the benchmark in Node.js, clone the repository, run `npm install` and then `npm run test:benchmark`.
-
-To run the benchmark in a web browser, open `benchmark.html` page.
-
-#### Under the Hood
-
-How it works is it first creates a bunch of `.xml` files from spreadsheet data and then compresses those `.xml` files into an `.xlsx` archive, which is just a `.zip` archive with an `.xlsx` "file extension".
-
-The XML generation part is "asynchronous" in Node.js and "synchronous" in web browsers.
-
-The zipping part is "asynchronous" in Node.js and conditionally "asychronous" in web browsers (i.e. it is "asynchronous" only for `.xml` files larger than `160 KB`).
-
 ## Browser Support
 
 An `.xlsx` file is just a `.zip` archive with an `.xslx` file extension. This package uses [`fflate`](https://www.npmjs.com/package/fflate) for `.zip` compression. See `fflate`'s [browser support](https://www.npmjs.com/package/fflate#browser-support) for further details.
