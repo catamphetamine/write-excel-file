@@ -1,5 +1,11 @@
-// A lookahead is used because the trailing "_" of one such substring
-// could also be the leading "_" of the next one, as in "_x005F_x0041_".
+// This file was originally submitted by Oba Yang:
+// https://github.com/catamphetamine/write-excel-file/pull/26
+
+// This regular expression uses a "lookahead" feature, which is supported across legacy browsers.
+//
+// This regular expression also correctly the cases such as "_x005F_x0041_" when a trailing "_"
+// of one quasi-escaped sequence could become a leading "_" of another quasi-escaped sequence.
+//
 const ESCAPE_SEQUENCE_START_REGEXP = /_(?=x[0-9A-Fa-f]{4}_)/g
 
 /**

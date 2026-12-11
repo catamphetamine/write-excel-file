@@ -5,6 +5,7 @@
 import type { Readable, Writable } from 'node:stream'
 
 export interface ReturnType {
+	toArrayBuffer(): Promise<ArrayBuffer>;
 	toBuffer(): Promise<Buffer>;
 	toStream(): Promise<Readable>;
 	toStream(writableStream: Writable): Promise<void>;

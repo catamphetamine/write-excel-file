@@ -9,14 +9,13 @@ import getOpeningTagMarkup from '../../xml/getOpeningTagMarkup.js'
 import getClosingTagMarkup from '../../xml/getClosingTagMarkup.js'
 
 export default function createMetaFeature(documentProperties) {
+	const docPropsCoreXml = generateDocPropsCoreXml(documentProperties)
 	return {
 		files: {
 			transform: {
 				'[Content_Types].xml': {
 					insert: () => {
-						const docsPropsCoreXml = generateDocPropsCoreXml(documentProperties)
-						console.log('~~~~~~~~~~~~~~~~~~~~~', docsPropsCoreXml)
-						if (docsPropsCoreXml) {
+						if (docPropsCoreXml) {
 							// Add content type for `docProps/core.xml` file when it's present.
 							return '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>'
 						}
@@ -25,8 +24,7 @@ export default function createMetaFeature(documentProperties) {
 
 				'_rels/.rels': {
 					insert: () => {
-						const docsPropsCoreXml = generateDocPropsCoreXml(documentProperties)
-						if (docsPropsCoreXml) {
+						if (docPropsCoreXml) {
 							// Add a relationship with `docProps/core.xml` file when it's present.
 							return '<Relationship Id="rId-docPropsCore-1" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>'
 						}
@@ -37,7 +35,7 @@ export default function createMetaFeature(documentProperties) {
 			write: {
 				files: (sheetsOptions, { read }) => {
 					return {
-						'docProps/core.xml': generateDocPropsCoreXml(documentProperties)
+						'docProps/core.xml': docPropsCoreXml
 					}
 				}
 			}

@@ -11,7 +11,11 @@ import getCellAddress from '../../helpers/getCellAddress.js'
 export default function generateDimension(tag, sheetData) {
 	const [rowCount, columnCount] = getDimensions(sheetData)
 	if (!rowCount || !columnCount) {
-		return ''
+		// Although the `<dimension/>` element is optional according to the OpenXML specification,
+		// many `.xlsx` file readers rely on it in order to pre-allocate the memory for the sheet data.
+		// It's also common practice to include "<dimension ref="A1"/>" as a fallback for an empty sheet.
+		// This way, a pential `.xlsx` file reader allocates the minimum possible amount of RAM.
+		return '<dimension ref="A1"/>'
 	}
 	return `<dimension ref="${getCellAddress(0, 0)}:${getCellAddress(rowCount - 1, columnCount - 1)}"/>`
 }

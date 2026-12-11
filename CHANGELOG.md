@@ -1,3 +1,11 @@
+
+4.1.10 / 09.12.2026
+==================
+
+* Renamed `MetaFeature` to `meta`.
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/26) by [Oba Yang](https://github.com/zzoraemon043). It fixes incorrect output of strings that have a format `_xHHHH_` where `H` is a hexademical character.
+
 4.1.9 / 08.12.2026
 ==================
 

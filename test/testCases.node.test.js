@@ -1,5 +1,6 @@
 import path from 'node:path'
 import fs from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 
 import writeXlsxFile from '../source/export/writeXlsxFileNode.js'
 
@@ -53,6 +54,24 @@ describe('writeXlsxFile (test cases) (/node)', function() {
     const filePath = path.join(OUTPUT_DIRECTORY, 'node-write-to-output-stream' + '.xlsx')
     const outputStream = fs.createWriteStream(filePath)
     await writeXlsxFile([['a', 'b', 'c'], [1, 2, 3]]).toStream(outputStream)
+  })
+
+  it('should return a Buffer', async () => {
+    const filePath = path.join(OUTPUT_DIRECTORY, 'node-return-buffer' + '.xlsx')
+    const buffer = await writeXlsxFile([['a', 'b', 'c'], [1, 2, 3]]).toBuffer()
+    if (!(buffer instanceof Buffer)) {
+      throw new Error('Not a Buffer')
+    }
+    await writeFile(filePath, buffer)
+  })
+
+  it('should return an ArrayBuffer', async () => {
+    const filePath = path.join(OUTPUT_DIRECTORY, 'node-return-arraybuffer' + '.xlsx')
+    const arrayBuffer = await writeXlsxFile([['a', 'b', 'c'], [1, 2, 3]]).toArrayBuffer()
+    if (!(arrayBuffer instanceof ArrayBuffer)) {
+      throw new Error('Not an ArrayBuffer')
+    }
+    await writeFile(filePath, Buffer.from(arrayBuffer))
   })
 })
 

@@ -91,6 +91,7 @@ export default function zipToStream(files) {
 				// Finalize the `.zip` archive:
 				// no more files will be added to it.
 				zip.end()
+				return
 			}
 
 			const filePath = filePathsToAdd.shift()

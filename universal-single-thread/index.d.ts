@@ -16,7 +16,7 @@ import type { Column } from '../types/mapObjectsToDataRows.d.js'
 export type { Sheet } from '../types/Sheet.d.js'
 export type { SheetOptions } from '../types/SheetOptions.d.js'
 export type { Value, Cell, CellObject, Row, SheetData } from '../types/SheetData.d.js'
-export type { Options, Meta } from '../types/Options.d.js'
+export type { Options } from '../types/Options.d.js'
 export type { Column } from '../types/mapObjectsToDataRows.d.js'
 export type { Feature } from '../types/Feature.d.js'
 

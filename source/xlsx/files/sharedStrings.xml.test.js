@@ -4,6 +4,8 @@ import { expect } from 'chai'
 import generateSharedStringsXml from './sharedStrings.xml.js'
 
 describe('xlsx/files/sharedStrings.xml', () => {
+	// This test was originally submitted by Oba Yang:
+	// https://github.com/catamphetamine/write-excel-file/pull/26
 	it('should escape text that looks like an `_xHHHH_` escape sequence', () => {
 		// Otherwise Excel would show "_x0041_" as "A".
 		expect(generateSharedStringsXml(['_x0041_', 'a_x00e9_b', '_x0041__x0042_', 'plain', '_x0041', '_X0041_', '_\x01x0041_'])).to.equal(

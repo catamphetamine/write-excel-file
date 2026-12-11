@@ -104,44 +104,5 @@ export default {
         }
       ]
     ]
-  },
-
-  'node-return-buffer': {
-    run: async ({ writeXlsxFile }) => {
-      // function writeBufferToFile(buffer, path) {
-      //   // open the file in writing mode, adding a callback function where we do the actual writing
-      //   const fd = fs.openSync(path, 'w')
-      //   // write the contents of the buffer, from position 0 to the end, to the file descriptor returned in opening our file
-      //   fs.writeSync(fd, buffer, 0, buffer.length, null)
-      //   fs.closeSync(fd)
-      // }
-
-      const buffer = await writeXlsxFile(data, { columns }).toBuffer()
-      // writeBufferToFile(buffer, filePath)
-    }
   }
-
-  // 'node-return-blob': {
-  //   run: async ({ filePath, writeXlsxFile }) => {
-  //     function writeBufferToFile(buffer, path) {
-  //       // open the file in writing mode, adding a callback function where we do the actual writing
-  //       const fd = fs.openSync(path, 'w')
-  //       // write the contents of the buffer, from position 0 to the end, to the file descriptor returned in opening our file
-  //       fs.writeSync(fd, buffer, 0, buffer.length, null)
-  //       fs.closeSync(fd)
-  //     }
-  //
-	// 		async function blobToBuffer(blob) {
-	// 			return Buffer.from(await blob.arrayBuffer())
-	// 		}
-  //
-  //     // import { Readable } from 'node:stream'
-	// 		// function createReadableStreamFromBlob(blob) {
-	// 		// 	return Readable.fromWeb(blob.stream())
-	// 		// }
-  //
-  //     const blob = await writeXlsxFile(data, { columns }).toBlob()
-  //     writeBufferToFile(await blobToBuffer(blob), filePath)
-  //   }
-  // }
 }

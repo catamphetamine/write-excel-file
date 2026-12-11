@@ -1,4 +1,5 @@
 export interface ReturnType {
-	toBlob: () => Promise<Blob>
-	toFile: (fileName: string) => Promise<void>;
+	toArrayBuffer(): Promise<ArrayBuffer>;
+	toBlob(): Promise<Blob>;
+	toFile(fileName: string): Promise<void>;
 }

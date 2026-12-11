@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import Stream from 'node:stream'
 // import { Blob } from 'node:buffer'
+import { arrayBuffer } from 'node:stream/consumers'
 
 import generateXlsxFileContents from '../xlsx/generateXlsxFileContents.js'
 import convertFilesContentToUint8Arrays from './convertFilesContentToUint8Arrays.js'
@@ -32,6 +33,10 @@ export default function writeXlsxFile(arg1, arg2, arg3) {
 	}
 
 	return {
+		toArrayBuffer() {
+			return createReadableStream().then(arrayBuffer)
+		},
+
 		// `Buffer` is an `ArrayBufferView`.
 		toBuffer() {
 			return createReadableStream().then(convertStreamToBuffer)

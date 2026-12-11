@@ -21,9 +21,13 @@ import downloadBlob from './downloadBlob.js'
 export default function writeXlsxFile(arg1, arg2, arg3) {
   const dontUseWorkers = arg2 && arg2.worker === false || arg3 && arg3.worker === false
 
-  const createBlob = () => (dontUseWorkers ? generateXlsxFileSync : generateXlsxFileAsync)(arg1, arg2, arg3, convertFileContentToUint8Array).then(convertArrayBufferToXlsxBlob)
+  const createArrayBuffer = () => (dontUseWorkers ? generateXlsxFileSync : generateXlsxFileAsync)(arg1, arg2, arg3, convertFileContentToUint8Array)
+
+  const createBlob = () => createArrayBuffer().then(convertArrayBufferToXlsxBlob)
 
   return {
+    toArrayBuffer: createArrayBuffer,
+
     toBlob: createBlob,
 
     toFile(fileName) {
