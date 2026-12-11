@@ -1,3 +1,6 @@
+// This file was originally submitted by Marco "Gatto" Boffo:
+// https://github.com/catamphetamine/write-excel-file/pull/20
+
 import { describe, it } from 'mocha'
 import { expect } from 'chai'
 
@@ -101,11 +104,15 @@ describe('conditionalFormatting: data bar', () => {
 		expect(sheetXml).to.include('priority="2"')
 	})
 
-	it('should reject a "dataBar" rule without a `color`', () => {
-		expect(() => generateXlsxFileContents(DATA, {
-			conditionalFormatting: [{ cellRange: CELL_RANGE, dataBar: {} }]
-		})).to.throw('requires a `color`')
-	})
+	// Validating input could be done in TypeScript.
+	// This reduces the bundle size by a tiny little bit.
+	// It doesn't validate the other conditional formatting types' input anyway.
+	//
+	// it('should reject a "dataBar" rule without a `color`', () => {
+	// 	expect(() => generateXlsxFileContents(DATA, {
+	// 		conditionalFormatting: [{ cellRange: CELL_RANGE, dataBar: {} }]
+	// 	})).to.throw('requires a `color`')
+	// })
 
 	it('should still reject a rule that is neither a "dataBar" nor a condition', () => {
 		expect(() => generateXlsxFileContents(DATA, {

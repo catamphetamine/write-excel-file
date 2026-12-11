@@ -10,8 +10,8 @@ import writeXlsxFile from '../../source/export/writeXlsxFileNode.js'
 const FILES = [
 	// '200kb.xlsx',
 	'1mb.xlsx',
-	'10mb.xlsx',
-	'50mb.xlsx'
+	'10mb.xlsx'
+	// '50mb.xlsx'
 ]
 
 describe('writeXlsxFile (benchmark)', () => {

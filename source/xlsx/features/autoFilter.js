@@ -1,28 +1,27 @@
-import findElement from '../../xml/findElement.js'
-import replaceElement from '../../xml/replaceElement.js'
-import sanitizeTextContent from '../../xml/sanitizeTextContent.js'
+// This file was originally submitted by Marco "Gatto" Boffo:
+// https://github.com/catamphetamine/write-excel-file/pull/19
+
 import insertElementMarkupAccordingToOrderOfSiblings from '../../xml/insertElementMarkupAccordingToOrderOfSiblings.js'
+import sanitizeTextContent from '../../xml/sanitizeTextContent.js'
+import findElement from '../../xml/findElement.js'
+import appendMarkupInsideElement from '../../xml/appendMarkupInsideElement.js'
 
 import getCellAddress from '../helpers/getCellAddress.js'
-import getOrderOfSiblings from '../helpers/getOrderOfSiblings.js'
+
+import isColumnsForMapping from '../../mapObjectsToDataRows/isColumnsForMapping.js'
 
 export default {
 	files: {
 		transform: {
 			'xl/worksheets/sheet{id}.xml': {
-				// The `.xlsx` specification demands `<autoFilter/>` element to go after `<sheetData/>`
-				// and before `<mergeCells/>`, `<conditionalFormatting/>` and `<drawing/>` elements.
-				// Because `<drawing/>` element is added before any of the `insert()`s of any features,
-				// this feature has to use a `transform()` function instead of an `insert()` function,
-				// same as the "conditional formatting" feature does.
-				transform: (xml, sheetOptions) => {
+				transform: (xml, sheetOptions, { sheetIndex }) => {
 					const { autoFilter } = sheetOptions
 					if (autoFilter) {
 						return insertElementMarkupAccordingToOrderOfSiblings(
 							xml,
-							`<autoFilter ref="${getCellRange(autoFilter)}"/>`,
-							getOrderOfSiblings('xl/worksheets/sheet{id}.xml', 'worksheet'),
-							'worksheet'
+							'xl/worksheets/sheet{id}.xml',
+							'worksheet',
+							`<autoFilter ref="${getAutoFilterCellRange(autoFilter, sheetOptions, false)}"/>`
 						)
 					}
 					return xml
@@ -30,33 +29,32 @@ export default {
 			},
 
 			'xl/workbook.xml': {
+				needsRowCounts: true,
+
 				transform: (xml, sheetsOptions) => {
 					// Along with the `<autoFilter/>` element in a sheet, Excel also writes a hidden
 					// `_xlnm._FilterDatabase` defined name pointing at the same cell range.
 					// The filter does appear without it, but Excel uses that defined name to remember
 					// which range a filter applies to, so omitting it makes "Reapply" and "Clear"
-					// misbehave on a re-saved file.
-					const definedNamesXml = getFilterDatabaseDefinedNamesXml(sheetsOptions)
-					if (definedNamesXml) {
+					// misbehave on a re-saved file. Overall, adding this `<definedName/>` is considered
+					// best practice when implementing an `.xlsx` file writer. Older Excel Versions —
+					// Excel 2010 and 2013 — can hang or crash when a user tries to sort data using
+					// an auto-filter if `_xlnm._FilterDatabase` is missing. LibreOffice also relies
+					// on this defined name to properly initialize and operate auto-filters on imported `.xlsx` files.
+					const autoFilterDefinedNamesXml = getDefinedNamesXmlForAutoFilter(sheetsOptions)
+					if (autoFilterDefinedNamesXml) {
 						// `xl/workbook.xml` always contains a `<definedNames/>` element,
-						// but it is written as a self-closing one when there're no defined names.
+						// but it is written as a self-closing tag when there're no defined names.
 						const definedNamesElement = findElement(xml, 'definedNames')
 						if (definedNamesElement) {
 							// Preserve any defined names that could have been added by another feature.
-							const existingDefinedNamesXml = definedNamesElement.selfClosingTag
-								? ''
-								: xml.slice(definedNamesElement.openingTagEndIndex + 1, definedNamesElement.closingTagStartIndex)
-							return replaceElement(
-								xml,
-								definedNamesElement,
-								`<definedNames>${existingDefinedNamesXml}${definedNamesXml}</definedNames>`
-							)
+							return appendMarkupInsideElement(xml, definedNamesElement, autoFilterDefinedNamesXml)
 						}
 						return insertElementMarkupAccordingToOrderOfSiblings(
 							xml,
-							`<definedNames>${definedNamesXml}</definedNames>`,
-							getOrderOfSiblings('xl/workbook.xml', 'workbook'),
-							'workbook'
+							'xl/workbook.xml',
+							'workbook',
+							`<definedNames>${autoFilterDefinedNamesXml}</definedNames>`
 						)
 					}
 					return xml
@@ -66,35 +64,59 @@ export default {
 	}
 }
 
-// Cell range example: "A1:C5".
-function getCellRange({ from, to }) {
-	return getCellAddress(from.row - 1, from.column - 1) + ':' + getCellAddress(to.row - 1, to.column - 1)
+function normalizeAutoFilterOptions(autoFilter, sheetOptions) {
+	if (autoFilter === true) {
+		return {
+			from: {
+				row: 1,
+				column: 1
+			},
+			// It should fall back to `1` when there're no rows or columns.
+			// Otherwise, the cell address can't be generated.
+			to: {
+				row: getRowCount(sheetOptions) || 1,
+				column: getColumnCountInHeaderRow(sheetOptions) || 1
+			}
+		}
+	}
+	return autoFilter
 }
 
-// Absolute cell range example: "$A$1:$C$5".
-// A defined name's formula is required to use absolute references.
-function getAbsoluteCellRange({ from, to }) {
-	return getAbsoluteCellAddress(from) + ':' + getAbsoluteCellAddress(to)
+function getRowCount(sheetOptions) {
+	const { rowCount } = sheetOptions
+	if (isNaN(rowCount)) {
+		throw new Error('Row count unknown')
+	}
+	return rowCount
 }
 
-function getAbsoluteCellAddress({ row, column }) {
-	const [, columnLetter, rowNumber] = getCellAddress(row - 1, column - 1).match(CELL_ADDRESS_REG_EXP)
-	return `$${columnLetter}$${rowNumber}`
+function getColumnCountInHeaderRow(sheetOptions) {
+	// If the input is going to be an array of JSON objects then the columns count
+	// in the header row can be derived from the `columns` option.
+	if (sheetOptions.columns && isColumnsForMapping(sheetOptions.columns)) {
+		return sheetOptions.columns.length
+	}
+	// If the input is going to be an array of data rows then the columns count
+	// in the header row could be derived by looking at the length of each data row.
+	// Here it doesn't do that because it doesn't have access to the data rows.
+	throw new Error('Column count unknown')
 }
 
-const CELL_ADDRESS_REG_EXP = /^([A-Z]+)(\d+)$/
-
-function getFilterDatabaseDefinedNamesXml(sheetsOptions) {
+function getDefinedNamesXmlForAutoFilter(sheetsOptions) {
 	let xml = ''
 
 	let sheetIndex = 0
 	for (const sheetOptions of sheetsOptions) {
 		const { autoFilter, sheet } = sheetOptions
 		if (autoFilter) {
-			// `hidden="1"` is what Excel itself writes: this defined name is an implementation detail
-			// rather than a named range a user is meant to see in the "Name Manager".
+			// Microsoft Excel itself adds a `hidden="1"` attribute here, because this defined name is an
+			// implementation detail rather than a named range a user is meant to see in the "Name Manager".
 			xml += `<definedName name="_xlnm._FilterDatabase" localSheetId="${sheetIndex}" hidden="1">`
-			xml += sanitizeTextContent(`${getSheetNameReference(sheet)}!${getAbsoluteCellRange(autoFilter)}`)
+			// A sheet name is always quoted in a defined name's formula.
+			// Quoting it unconditionally is valid even when it wouldn't strictly be required,
+			// and it saves this code from having to reimplement the rules of when it is.
+			// A single quote inside a sheet name is escaped by doubling it.
+			xml += sanitizeTextContent(`'${sheet.replace(/'/g, "''")}'!${getAutoFilterCellRange(autoFilter, sheetOptions, true)}`)
 			xml += '</definedName>'
 		}
 		sheetIndex++
@@ -103,10 +125,12 @@ function getFilterDatabaseDefinedNamesXml(sheetsOptions) {
 	return xml
 }
 
-// A sheet name is always quoted in a defined name's formula.
-// Quoting it unconditionally is valid even when it wouldn't strictly be required,
-// and it saves this code from having to reimplement the rules of when it is.
-// A single quote inside a sheet name is escaped by doubling it.
-function getSheetNameReference(sheetName) {
-	return `'${sheetName.replace(/'/g, "''")}'`
+// Returns a range of cells for the "AutoFilter".
+// By default, it returns a range with "relative cell references".
+// Pass `true` as the second argument to return a range with "absolute cell references".
+function getAutoFilterCellRange(autoFilter, sheetOptions, useAbsoluteReferences) {
+	autoFilter = normalizeAutoFilterOptions(autoFilter, sheetOptions)
+	const fromCell = getCellAddress(autoFilter.from.row - 1, autoFilter.from.column - 1, useAbsoluteReferences, useAbsoluteReferences)
+	const toCell = getCellAddress(autoFilter.to.row - 1, autoFilter.to.column - 1, useAbsoluteReferences, useAbsoluteReferences)
+	return fromCell + ':' + toCell
 }

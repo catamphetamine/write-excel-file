@@ -4,11 +4,11 @@ import transformContent from '../helpers/features/transformContent.js'
 import sanitizeAttributeValue from '../../xml/sanitizeAttributeValue.js'
 import getElementXml from '../helpers/features/getElementXml.js'
 
-export default function generateWorkbookXml({
+export default function generateWorkbookXml(
 	sheetIdsAndNames,
 	features,
 	sheetsOptions
-}) {
+) {
 	/**
 	 * Creates XML tag markup.
 	 * @param {string} tagName

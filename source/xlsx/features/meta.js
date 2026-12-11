@@ -8,7 +8,7 @@ import sanitizeAttributeValue from '../../xml/sanitizeAttributeValue.js'
 import getOpeningTagMarkup from '../../xml/getOpeningTagMarkup.js'
 import getClosingTagMarkup from '../../xml/getClosingTagMarkup.js'
 
-export default function createMetaFeature(documentProperties) {
+export default function(documentProperties) {
 	const docPropsCoreXml = generateDocPropsCoreXml(documentProperties)
 	return {
 		files: {

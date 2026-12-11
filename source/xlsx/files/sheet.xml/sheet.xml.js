@@ -14,7 +14,7 @@ import transformContent from '../../helpers/features/transformContent.js'
 
 import getElementXml from '../../helpers/features/getElementXml.js'
 
-export default function generateSheetXml(sheetXmlParameters, { streaming }, features) {
+export default function generateSheetXml(sheetXmlParameters, drawingIsEmpty, features) {
 	const {
 		sheetData: sheetData_,
 		sheetOptions,
@@ -61,32 +61,33 @@ export default function generateSheetXml(sheetXmlParameters, { streaming }, feat
 			// `<dimension/>`
 			generateDimension(tag, sheetData) +
 			// `<sheetViews/>`
-			generateSheetViews(tag, {
+			generateSheetViews(
+				tag,
+				sheetIndex,
 				showGridLines,
 				rightToLeft,
 				zoomScale
-			}, sheetIndex) +
+			) +
 			// `<cols/>`
 			generateColumnsDescription(tag, columns) +
 			// `<sheetData/>`
-			(streaming
-				? '<sheetData></sheetData>'
-				: generateSheetData(tag, sheetData, {
-					findOrCreateCellStyle,
-					findOrCreateSharedString,
-					hasDefaultFont,
-					dateFormat,
-					features
-				})
+			generateSheetData(
+				tag,
+				sheetData,
+				findOrCreateCellStyle,
+				findOrCreateSharedString,
+				hasDefaultFont,
+				dateFormat,
+				features
 			) +
 			// `<mergeCells/>`
 			generateMergedCellsDescription(tag, mergedCells) +
 			// `<pageMargins/>`
-			generatePageMargins(tag, { orientation }) +
+			generatePageMargins(tag, orientation) +
 			// `<pageSetup/>`
-			generatePageSetup(tag, { orientation }) +
+			generatePageSetup(tag, orientation) +
 			// `<drawing/>`
-			generateDrawingReference(tag) +
+			(drawingIsEmpty ? '' : generateDrawingReference(tag)) +
 			// Apply any plugins that insert additional content to this XML.
 			getAdditionalContent(
 				'xl/worksheets/sheet{id}.xml',
@@ -104,32 +105,6 @@ export default function generateSheetXml(sheetXmlParameters, { streaming }, feat
 		sheetOptions,
 		{ sheetIndex, sheetId }
 	)
-
-	if (streaming) {
-		const sheetDataOpeningTagIndex = xml.indexOf('<sheetData></sheetData>')
-		if (sheetDataOpeningTagIndex < 0) {
-			throw new Error('Unexpected <sheetData/>')
-		}
-		const sheetDataClosingTagIndex = sheetDataOpeningTagIndex + '<sheetData>'.length
-
-		return {
-			xmlBeforeRowsXml: xml.slice(0, sheetDataClosingTagIndex),
-			xmlAfterRowsXml: xml.slice(sheetDataClosingTagIndex),
-			rowCount: sheetData.length,
-			getRowXml(rowIndex) {
-				if (rowIndex < 0 || rowIndex >= sheetData.length) {
-					throw new Error(`Row index out of bounds: ${rowIndex}`)
-				}
-				return generateRow(tag, sheetData[rowIndex], rowIndex, {
-					findOrCreateCellStyle,
-					findOrCreateSharedString,
-					hasDefaultFont,
-					dateFormat,
-					features
-				})
-			}
-		}
-	}
 
 	return xml
 }

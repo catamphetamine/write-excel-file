@@ -1,6 +1,6 @@
 import sanitizeAttributeValue from '../../../xml/sanitizeAttributeValue.js'
 
-export default function generatePageSetup(tag, { orientation }) {
+export default function generatePageSetup(tag, orientation) {
 	// Allows setting "landscape" orientation.
 	// https://gitlab.com/catamphetamine/write-excel-file/-/issues/7
 	if (orientation) {

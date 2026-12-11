@@ -47,41 +47,38 @@ export type ConditionalFormattingCondition =
 interface ConditionalFormattingStyle extends Exclude<CellStylePropertiesUniversal, 'fontFamily' | 'fontSize'> {}
 
 interface ConditionalFormattingCellRange {
-	cellRange: {
-		from: {
-			row: number,
-			column: number
-		},
-		to: {
-			row: number,
-			column: number
-		}
+	from: {
+		row: number,
+		column: number
+	};
+	to: {
+		row: number,
+		column: number
 	};
 }
 
-export interface ConditionalFormattingWithStyle extends ConditionalFormattingCellRange {
+interface ConditionalFormattingWithStyle {
+	cellRange: ConditionalFormattingCellRange;
 	condition: ConditionalFormattingCondition;
-
 	style: ConditionalFormattingStyle;
 }
 
-export interface ConditionalFormattingDataBarParameters {
-	// The color of the bar. Example: "#bfbfbf".
+interface ConditionalFormattingDataBar {
+	// The color of the bar. Example: "#cc0000".
 	color: string;
 
 	// Pass `false` to draw the bar without printing the cell's value on top of it.
 	showValue?: boolean;
 }
 
-// A "data bar" rule draws a bar inside each cell of the range rather than restyling the cell,
-// so it has neither a `condition` nor a `style`.
-export interface ConditionalFormattingWithDataBar extends ConditionalFormattingCellRange {
-	dataBar: ConditionalFormattingDataBarParameters;
+interface ConditionalFormattingWithDataBar {
+	cellRange: ConditionalFormattingCellRange;
+	dataBar: ConditionalFormattingDataBar;
 }
 
 export type ConditionalFormatting =
-	ConditionalFormattingWithStyle |
-	ConditionalFormattingWithDataBar
+	| ConditionalFormattingWithStyle
+	| ConditionalFormattingWithDataBar
 
 export interface ConditionalFormattingParameters {
 	conditionalFormatting?: ConditionalFormatting[];

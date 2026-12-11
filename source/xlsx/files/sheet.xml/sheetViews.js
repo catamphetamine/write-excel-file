@@ -1,19 +1,13 @@
-import getSelfClosingTagMarkup from '../../../xml/getSelfClosingTagMarkup.js'
-
 export default function generateSheetViews(
 	tag,
-	viewProperties,
-	sheetIndex
+	sheetIndex,
+	showGridLines,
+	rightToLeft,
+	zoomScale
 ) {
-	if (!hasView(viewProperties)) {
+	if (!hasView(showGridLines, rightToLeft, zoomScale)) {
 		return ''
 	}
-
-	const {
-		showGridLines,
-		rightToLeft,
-		zoomScale
-	} = viewProperties
 
 	const sheetViewAttributes = {
 		tabSelected: sheetIndex === 0 ? 1 : 0, // The first sheet is selected by default.
@@ -42,11 +36,7 @@ export default function generateSheetViews(
 	return tag('sheetViews', null, sheetViewXml)
 }
 
-function hasView({
-	showGridLines,
-	rightToLeft,
-	zoomScale
-}) {
+function hasView(showGridLines, rightToLeft, zoomScale) {
 	return showGridLines === false ||
 		rightToLeft ||
 		typeof zoomScale === 'number'

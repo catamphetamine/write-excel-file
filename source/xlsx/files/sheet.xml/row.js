@@ -2,7 +2,7 @@ import generateCell from './cell.js'
 import getCellStyleProperties from './helpers/getCellStyleProperties.js'
 import isCellObject from '../../helpers/isCellObject.js'
 
-export default function generateRow(tag, row, index, parameters) {
+export default function generateRow(tag, row, index, ...args) {
 	// Calculate row height.
 	let rowHeight
 	for (const cell of row) {
@@ -27,9 +27,9 @@ export default function generateRow(tag, row, index, parameters) {
 	const cellXmls = row
 		.map((cell, index) => {
 			// Generate `<c>` element XML.
-			return getCellXml(tag, cell, index, rowIndex, parameters)
+			return getCellXml(tag, cell, index, rowIndex, ...args)
 
-			// const cellXml = getCellXml(tag, cell, index, rowIndex, parameters)
+			// const cellXml = getCellXml(tag, cell, index, rowIndex, ...args)
 			// // If this cell is not empty, mark this column as non-empty.
 			// if (cellXml) {
 			// 	if (INCLUDE_ROW_ELEMENT_SPANS_ATTRIBUTE) {
@@ -75,13 +75,17 @@ export default function generateRow(tag, row, index, parameters) {
 }
 
 // Generates `<c>` XML.
-function getCellXml(tag, cell, index, rowIndex, {
+function getCellXml(
+	tag,
+	cell,
+	index,
+	rowIndex,
 	findOrCreateCellStyle,
 	findOrCreateSharedString,
 	hasDefaultFont,
 	dateFormat,
 	features
-}) {
+) {
 	// If the cell is only represented by its value,
 	// i.e. it doesn't have any custom styles,
 	// and the value is empty then such cell can be skipped.
@@ -144,12 +148,15 @@ function getCellXml(tag, cell, index, rowIndex, {
 		})
 	}
 
-	return generateCell(tag, {
+	return generateCell(
+		tag,
+		index,
+		rowIndex,
 		value,
 		type,
 		cellStyleId,
 		findOrCreateSharedString
-	}, index, rowIndex)
+	)
 }
 
 function isEmpty(value) {

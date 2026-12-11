@@ -3,7 +3,7 @@ import fs from 'node:fs'
 
 import TEST_CASES, { data, columns } from './testCases.js'
 
-import MetaFeature from '../source/xlsx/features/meta.js'
+import meta from '../source/xlsx/features/meta.js'
 
 const IMAGES_DIRECTORY = path.resolve('./test/images')
 
@@ -18,7 +18,7 @@ export default {
 					columns
 				},
 				{
-					features: [MetaFeature({
+					features: [meta({
 						title: 'Annual Report',
 						subject: 'Numbers & Graphs',
 						creator: 'John Smith',

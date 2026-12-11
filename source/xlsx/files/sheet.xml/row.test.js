@@ -7,6 +7,18 @@ import generateRow from './row.js'
 
 describe('generateRow()', () => {
   it('Should create one row from given data', () => {
+    const findOrCreateCellStyle = () => {
+      return
+    }
+
+    const findOrCreateSharedString = (string) => {
+      return 0
+    }
+
+    const hasDefaultFont = true
+    const dateFormat = undefined
+    const features = []
+
     expect(generateRow(
       tag,
       [
@@ -14,15 +26,11 @@ describe('generateRow()', () => {
         { value: 1000, type: Number }
       ],
       0,
-      {
-        findOrCreateSharedString(string) {
-          return 0
-        },
-        sheetIndex: 0,
-        sheetId: 1,
-        sheetOptions: {},
-        features: []
-      }
+      findOrCreateCellStyle,
+      findOrCreateSharedString,
+      hasDefaultFont,
+      dateFormat,
+      features
     )).to.equal(
       // '<row r="1"><c r="A1" t="inlineStr"><is><t>Test</t></is></c><c r="B1"><v>1000</v></c></row>'
     	'<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"><v>1000</v></c></row>'

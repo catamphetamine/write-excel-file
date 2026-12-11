@@ -1,6 +1,4 @@
-import sanitizeAttributeValue from '../../../xml/sanitizeAttributeValue.js'
-
-export default function generatePageMargins(tag, { orientation }) {
+export default function generatePageMargins(tag, orientation) {
 	// Margins are required when setting custom orientation,
 	// otherwise they'd be `0`.
 	// https://gitlab.com/catamphetamine/write-excel-file/-/issues/7#note_782347297

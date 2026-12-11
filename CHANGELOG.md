@@ -1,3 +1,19 @@
+4.1.13 / 11.12.2026
+==================
+
+* `getCellAddress()` "utility" function can now create "absolute" or "mixed" cell references.
+
+* Merged [code](https://github.com/catamphetamine/write-excel-file/pull/19) by [Marco "Gatto" Boffo](https://github.com/scaccogatto). It adds "AutoFilter" feature.
+
+4.1.12 / 10.12.2026
+==================
+
+* Fixed the exported name of the `meta` feature.
+
+4.1.11 / 10.12.2026
+==================
+
+* Merged [code](https://github.com/catamphetamine/write-excel-file/pull/20) by [Marco "Gatto" Boffo](https://github.com/scaccogatto). It adds basic "Data Bars" to the conditional formatting feature.
 
 4.1.10 / 09.12.2026
 ==================

@@ -1,14 +1,10 @@
-import autoFilter from './features/autoFilter.js'
 import conditionalFormatting from './features/conditionalFormatting.js'
 import images from './features/images.js'
 import stickyRowsOrColumns from './features/stickyRowsOrColumns.js'
 import autoFilter from './features/autoFilter.js'
 
-export default function getFeatures(customFeatures, sheetsData) {
+export default function getFeatures(customFeatures) {
 	let features = []
-
-	// Add "auto filter" feature implicitly.
-	features.push(autoFilter)
 
 	// Add "conditional formatting" feature implicitly.
 	features.push(conditionalFormatting)
@@ -19,12 +15,8 @@ export default function getFeatures(customFeatures, sheetsData) {
 	// Add "sticky rows or columns" feature implicitly.
 	features.push(stickyRowsOrColumns)
 
-	// "AutoFilter" feature is still not finalized yet.
-	//
-	// // Add "AutoFilter" feature implicitly.
-	// if (sheetsData) {
-	// 	features.push(autoFilter(sheetsData))
-	// }
+	// Add "AutoFilter" feature implicitly.
+	features.push(autoFilter)
 
 	// Custom features might depend on "default" features
 	// so the order of inclusion of custom features is after including "default" features.

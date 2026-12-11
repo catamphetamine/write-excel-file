@@ -1,4 +1,8 @@
-export interface AutoFilter {
+export interface AutoFilterParameters {
+	autoFilter?: boolean | AutoFilterOptionsWithRowAndColumnRange;
+}
+
+interface AutoFilterOptionsWithRowAndColumnRange {
 	from: {
 		row: number,
 		column: number
@@ -7,8 +11,4 @@ export interface AutoFilter {
 		row: number,
 		column: number
 	};
-}
-
-export interface AutoFilterParameters {
-	autoFilter?: AutoFilter;
 }

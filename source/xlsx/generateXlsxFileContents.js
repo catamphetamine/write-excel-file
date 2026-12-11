@@ -5,29 +5,24 @@ import generateContentTypesXml, { getDrawingContentTypeXml } from './files/[Cont
 import generateDrawingXml, { DRAWING_XML_START, DRAWING_XML_END } from './files/drawing.xml.js'
 import generateDrawingXmlRels from './files/drawing.xml.rels.js'
 import generateSheetXml from './files/sheet.xml/sheet.xml.js'
-import generateDrawingReferenceXml from './files/sheet.xml/drawingReference.js'
-import generateSheetXmlRels, { getDrawingRelationshipXml } from './files/sheet.xml.rels.js'
+import generateSheetXmlRels from './files/sheet.xml.rels.js'
 import generateSharedStringsXml from './files/sharedStrings.xml.js'
 import generateStylesXml from './files/styles.xml.js'
 
 import getArguments from '../export/getArguments.js'
 
 import getFeatures from './getFeatures.js'
-import isDataBarConditionalFormattingRule from './helpers/isDataBarConditionalFormattingRule.js'
-import validateSheetData from './validateSheetData.js'
 import initializeSheets from './initializeSheets.js'
 import mapObjectsToDataRows from '../mapObjectsToDataRows/mapObjectsToDataRows.js'
 
 import getWrittenFiles from './helpers/features/getWrittenFiles.js'
 import isObject from './helpers/isObject.js'
 
-import getSelfClosingTagMarkup from '../xml/getSelfClosingTagMarkup.js'
-
 /**
- * Creates contents (files) an `*.xlsx` file.
- * @param {SheetData|Object[]|Sheet[]} arg1
- * @param {object} arg2 — If `arg1` is `SheetData`, `arg2` is `SheetOptions` and `arg3` is `Options`. If `arg1` is `Sheet[]`, `arg2` is `Options`.
- * @param {object} [arg3] — If `arg1` is `SheetData`, `arg2` is `SheetOptions` and `arg3` is `Options`. If `arg1` is `Sheet[]`, `arg2` is `Options`.
+ * Creates the contents of the files that the `*.xlsx` file (archive) will consist of.
+ * @param {SheetData|Object[]|Sheet[]} arg1 — The first argument of the `writeExcelFile()` function call.
+ * @param {object} arg2 — The second argument of the `writeExcelFile()` function call. For example, if `arg1` is `SheetData` then `arg2` is `SheetOptions` and `arg3` is `Options`. Or, if `arg1` is `Sheet[]` then `arg2` is `Options`.
+ * @param {object} [arg3] — The third argument of the `writeExcelFile()` function call. For example, if `arg1` is `SheetData` then `arg2` is `SheetOptions` and `arg3` is `Options`. Or, if `arg1` is `Sheet[]` then `arg2` is `Options`.
  * @return {Record<string,string|Blob>} A map of files that exist inside an `.xlsx` file.
  */
 export default function generateXlsxFileContents(arg1, arg2, arg3) {
@@ -49,7 +44,11 @@ export default function generateXlsxFileContents(arg1, arg2, arg3) {
   // Because a sheet-specific file tranform function doesn't have access to other sheets' options,
   // here it manually sets the global indexes of all conditional formatting rules,
   // and it has to do so without mutating any input arguments.
-  sheetsOptions = setConditionalFormattingRulesGlobalIndexes(sheetsOptions)
+  sheetsOptions = generateUniqueStyleIdsForConditionalFormattingRules(sheetsOptions)
+
+  // Set `rowCount` where it can in `sheetOptions`.
+  // That `rowCount` will be used by `autoFilter` feature.
+  sheetsOptions = setRowCounts(sheetsOptions, sheetsData)
 
   const features = getFeatures(options.features)
 
@@ -72,57 +71,74 @@ export default function generateXlsxFileContents(arg1, arg2, arg3) {
     getCellStyles
   } = initializeSheets(sheetsData, sheetsOptions, options)
 
-  files['[Content_Types].xml'] = generateContentTypesXml({
-    sheetIds: sheets.map(_ => _.sheetId),
+  files['[Content_Types].xml'] = generateContentTypesXml(
+    sheets.map(_ => _.sheetId),
     features,
     sheetsOptions
-  })
+  )
 
-  files['_rels/.rels'] = generateRelsXml({
+  files['_rels/.rels'] = generateRelsXml(
     features,
     sheetsOptions
-  })
+  )
 
-  files['xl/_rels/workbook.xml.rels'] = generateWorkbookXmlRels({
-    sheetIds: sheets.map(_ => _.sheetId),
+  files['xl/_rels/workbook.xml.rels'] = generateWorkbookXmlRels(
+    sheets.map(_ => _.sheetId),
     features,
     sheetsOptions
-  })
+  )
 
-  files['xl/workbook.xml'] = generateWorkbookXml({
-    sheetIdsAndNames: sheets.map(({ sheetId, sheetName }) => ({ sheetId, sheetName })),
+  files['xl/workbook.xml'] = generateWorkbookXml(
+    sheets.map(({ sheetId, sheetName }) => ({ sheetId, sheetName })),
     features,
     sheetsOptions
-  })
+  )
 
   let sheetIndex = 0
   for (const { sheetId, sheetXmlParameters } of sheets) {
     const sheetOptions = sheetsOptions[sheetIndex]
 
-    const sheetXml = generateSheetXml(sheetXmlParameters, { streaming: false }, features)
-
-    files[`xl/worksheets/sheet${sheetId}.xml`] = sheetXml
-
-    files[`xl/worksheets/_rels/sheet${sheetId}.xml.rels`] = generateSheetXmlRels({
+    // Generate "xl/drawings/drawing${sheetId}.xml" file.
+    const drawingXml = generateDrawingXml(
       sheetIndex,
       sheetId,
       sheetOptions,
       features
-    })
+    )
 
-    files[`xl/drawings/drawing${sheetId}.xml`] = generateDrawingXml({
+    // See if the `drawing{id}.xml` file is even used or not.
+    // If not then it shouldn't be included.
+    const drawingIsEmpty = drawingXml === DRAWING_XML_START + DRAWING_XML_END
+
+    // Don't include unused `drawing{id}.xml` file.
+    if (drawingIsEmpty) {
+      // `drawing{id}.xml` file won't be included.
+      // Exclude `drawing{id}.xml` file from `[Content_Types].xml`.
+      removeSubstringFromTextFile(files, '[Content_Types].xml', getDrawingContentTypeXml(sheetId))
+    } else {
+      // Add `drawing{id}.xml` file.
+      files[`xl/drawings/drawing${sheetId}.xml`] = drawingXml
+
+      // Add `drawing{id}.xml.rels` file.
+      files[`xl/drawings/_rels/drawing${sheetId}.xml.rels`] = generateDrawingXmlRels(
+        sheetIndex,
+        sheetId,
+        sheetOptions,
+        features
+      )
+    }
+
+    // Add `sheet{id}.xml` file.
+    files[`xl/worksheets/sheet${sheetId}.xml`] = generateSheetXml(sheetXmlParameters, drawingIsEmpty, features)
+
+    // Add `sheet{id}.xml.rels` file.
+    files[`xl/worksheets/_rels/sheet${sheetId}.xml.rels`] = generateSheetXmlRels(
       sheetIndex,
       sheetId,
       sheetOptions,
+      drawingIsEmpty,
       features
-    })
-
-    files[`xl/drawings/_rels/drawing${sheetId}.xml.rels`] = generateDrawingXmlRels({
-      sheetIndex,
-      sheetId,
-      sheetOptions,
-      features
-    })
+    )
 
     sheetIndex++
   }
@@ -133,49 +149,18 @@ export default function generateXlsxFileContents(arg1, arg2, arg3) {
   files['xl/styles.xml'] = generateStylesXml(getCellStyles(), sheetsOptions, features)
   files['xl/sharedStrings.xml'] = generateSharedStringsXml(getSharedStrings())
 
-  // (minor minimization) Remove unused `drawing${id}.xml` files.
-  removeUnusedDrawings(files, sheets)
-
   return files
 }
 
-// (minor minimization)
-//
-// For each `xl/drawings/drawing${id}.xml`, see if it has no actual content,
-// i.e. the `<xdr:wsDr>` element has no child elements.
-// If that's the case, remove `xl/drawings/drawing${sheetId}.xml` and `xl/drawings/drawing${sheetId}.xml.rels`,
-// and also remove `<drawing r:id="..."/>` element from `xl/worksheets/sheet${sheetId}.xml`
-// and the corresponding `<Relationship Id="..." .../>` element from `xl/worksheets/_rels/sheet${sheetId}.xml.rels`
-// and the corresponding `<Override/> element from `[Content_Types].xml`.
-//
-function removeUnusedDrawings(files, sheets) {
-  for (const { sheetId } of sheets) {
-    if (files[`xl/drawings/drawing${sheetId}.xml`] === DRAWING_XML_START + DRAWING_XML_END) {
-      delete files[`xl/drawings/drawing${sheetId}.xml`]
-      delete files[`xl/drawings/_rels/drawing${sheetId}.xml.rels`]
-
-      if (!removeSubstring(files, `xl/worksheets/sheet${sheetId}.xml`, generateDrawingReferenceXml(getSelfClosingTagMarkup))) {
-        throw new Error(COULD_NOT_REMOVE_UNUSED_DRAWINGS)
-      }
-      removeSubstring(files, `xl/worksheets/_rels/sheet${sheetId}.xml.rels`, getDrawingRelationshipXml(sheetId))
-      removeSubstring(files, '[Content_Types].xml', getDrawingContentTypeXml(sheetId))
-    }
-  }
-}
-
-const COULD_NOT_REMOVE_UNUSED_DRAWINGS = 'Couldn\'t remove unused drawings'
-
-function removeSubstring(files, key, substring) {
-  if (!files[key]) {
-    throw new Error(`File not found: ${key}`)
-  }
-  if (files[key].indexOf(substring) < 0) {
-    throw new Error(`Substring "${substring}" not found in "${key}"`)
-  }
-  const stringBeforeRemoval = files[key]
-  const stringAfterRemoval = stringBeforeRemoval.replace(substring, '')
-  files[key] = stringAfterRemoval
-  return stringBeforeRemoval !== stringAfterRemoval
+function removeSubstringFromTextFile(files, key, substring) {
+  // Commented out this validation code in order to slightly reduce the bundle size.
+  // if (!files[key]) {
+  //   throw new Error(`File not found: ${key}`)
+  // }
+  // if (files[key].indexOf(substring) < 0) {
+  //   throw new Error(`Substring "${substring}" not found in "${key}"`)
+  // }
+  files[key] = files[key].replace(substring, '')
 }
 
 function validateFilePath(path) {
@@ -198,24 +183,26 @@ function setSheetNames(sheetsOptions) {
   }))
 }
 
-// Sets a `_globalIndex: number` property on each conditional formatting rule.
-function setConditionalFormattingRulesGlobalIndexes(sheetsOptions) {
-  let globalIndex = 0
+// Sets a `dxfId: number` property on each conditional formatting rule.
+// This property will later be used to create a unique `<dxf/>` element
+// with a given ID, one per each conditional formatting rule that requires a style.
+function generateUniqueStyleIdsForConditionalFormattingRules(sheetsOptions) {
+  let spreadsheetWideIndexOfStyleElement = 0
   return sheetsOptions.map((sheetOptions) => ({
     ...sheetOptions,
     conditionalFormatting: sheetOptions.conditionalFormatting &&
-      sheetOptions.conditionalFormatting.map((conditionalFormattingRule) => {
-        // A "data bar" rule doesn't reference a `<dxf/>` element, so it doesn't get an index.
-        // Skipping it here is what keeps the indexes of the other rules a dense `0, 1, 2, ...`
-        // sequence matching the `<dxf/>` elements written to "styles.xml" file.
-        if (isDataBarConditionalFormattingRule(conditionalFormattingRule)) {
-          return conditionalFormattingRule
-        }
-        return {
-          ...conditionalFormattingRule,
-          // `++` operator returns the value before the increment.
-          _globalIndex: globalIndex++
-        }
-      })
+      sheetOptions.conditionalFormatting.map((conditionalFormattingRule) => ({
+        ...conditionalFormattingRule,
+        // `++` operator returns the value before the increment.
+        dxfId: conditionalFormattingRule.style ? spreadsheetWideIndexOfStyleElement++ : -1
+      }))
+  }))
+}
+
+// Sets a `rowCount` property (where it can) on each `sheetOptions` object.
+function setRowCounts(sheetsOptions, sheetsData) {
+  return sheetsOptions.map((sheetOptions, sheetIndex) => ({
+    ...sheetOptions,
+    rowCount: sheetsData[sheetIndex].length
   }))
 }

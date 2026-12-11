@@ -1,11 +1,11 @@
 import getAdditionalContent from '../helpers/features/getAdditionalContent.js'
 import transformContent from '../helpers/features/transformContent.js'
 
-export default function generateContentTypesXml({
+export default function generateContentTypesXml(
 	sheetIds,
 	features,
 	sheetsOptions
-}) {
+) {
 	let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
 		'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
 			'<Default ContentType="application/xml" Extension="xml"/>' +

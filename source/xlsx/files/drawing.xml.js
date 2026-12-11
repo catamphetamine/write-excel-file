@@ -2,12 +2,12 @@ import getAdditionalContent from '../helpers/features/getAdditionalContent.js'
 import transformContent from '../helpers/features/transformContent.js'
 
 // https://gitlab.com/catamphetamine/write-excel-file/-/blob/main/docs/IMAGES.md
-export default function generateDrawingXml({
+export default function generateDrawingXml(
 	sheetIndex,
 	sheetId,
 	sheetOptions,
 	features
-}) {
+) {
 	let xml =
 		DRAWING_XML_START +
 			// Apply any plugins that insert additional content to this XML.

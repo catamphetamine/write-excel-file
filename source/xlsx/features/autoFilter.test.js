@@ -1,9 +1,12 @@
+// This file was originally submitted by Marco "Gatto" Boffo:
+// https://github.com/catamphetamine/write-excel-file/pull/19
+
 import { describe, it } from 'mocha'
 import { expect } from 'chai'
 
 import generateXlsxFileContents from '../generateXlsxFileContents.js'
 
-const DATA = [
+const DATA_ROWS = [
 	['Product', 'Stock', 'Status'],
 	['Widget A', 5, 'Low'],
 	['Widget B', 120, 'OK']
@@ -16,25 +19,43 @@ const AUTO_FILTER = {
 
 describe('autoFilter', () => {
 	it('should not add an <autoFilter/> element when the option is not passed', () => {
-		const files = generateXlsxFileContents(DATA, {})
+		const files = generateXlsxFileContents(DATA_ROWS, {})
 		expect(files['xl/worksheets/sheet1.xml']).to.not.include('<autoFilter')
 		expect(files['xl/workbook.xml']).to.include('<definedNames/>')
 	})
 
+	it('should throw an error when `autoFilter: true` and not JSON objects input', () => {
+		expect(() => {
+			generateXlsxFileContents(DATA_ROWS, { autoFilter: true, columns: [{ width: 10 }] })
+		}).to.throw('Column count unknown')
+	})
+
+	it('should add an <autoFilter/> element with a relative cell range (`autoFilter: true`)', () => {
+		const files = generateXlsxFileContents(DATA_ROWS, {
+			autoFilter: true,
+			columns: [{
+				width: 10, value: object => object.a
+			}, {
+				width: 20, value: object => object.b
+			}]
+		})
+		expect(files['xl/worksheets/sheet1.xml']).to.include('<autoFilter ref="A1:B3"/>')
+	})
+
 	it('should add an <autoFilter/> element with a relative cell range', () => {
-		const files = generateXlsxFileContents(DATA, { autoFilter: AUTO_FILTER })
+		const files = generateXlsxFileContents(DATA_ROWS, { autoFilter: AUTO_FILTER })
 		expect(files['xl/worksheets/sheet1.xml']).to.include('<autoFilter ref="A1:C3"/>')
 	})
 
 	it('should add a hidden "_xlnm._FilterDatabase" defined name with an absolute cell range', () => {
-		const files = generateXlsxFileContents(DATA, { sheet: 'Stock', autoFilter: AUTO_FILTER })
+		const files = generateXlsxFileContents(DATA_ROWS, { sheet: 'Stock', autoFilter: AUTO_FILTER })
 		expect(files['xl/workbook.xml']).to.include(
 			'<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'Stock\'!$A$1:$C$3</definedName></definedNames>'
 		)
 	})
 
 	it('should quote a sheet name containing a space and escape a single quote inside it', () => {
-		const files = generateXlsxFileContents(DATA, { sheet: "Bob's Stock", autoFilter: AUTO_FILTER })
+		const files = generateXlsxFileContents(DATA_ROWS, { sheet: "Bob's Stock", autoFilter: AUTO_FILTER })
 		// A single quote inside a sheet name is escaped by doubling it.
 		// It doesn't require any XML escaping because it is a text content of an element
 		// rather than an attribute value.
@@ -45,8 +66,8 @@ describe('autoFilter', () => {
 
 	it('should set a "localSheetId" per sheet and skip sheets without an auto filter', () => {
 		const files = generateXlsxFileContents([
-			{ data: DATA, sheet: 'First' },
-			{ data: DATA, sheet: 'Second', autoFilter: AUTO_FILTER }
+			{ data: DATA_ROWS, sheet: 'First' },
+			{ data: DATA_ROWS, sheet: 'Second', autoFilter: AUTO_FILTER }
 		])
 		expect(files['xl/worksheets/sheet1.xml']).to.not.include('<autoFilter')
 		expect(files['xl/worksheets/sheet2.xml']).to.include('<autoFilter ref="A1:C3"/>')

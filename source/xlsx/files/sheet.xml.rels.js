@@ -1,16 +1,17 @@
 import getAdditionalContent from '../helpers/features/getAdditionalContent.js'
 import transformContent from '../helpers/features/transformContent.js'
 
-export default function generateSheetXmlRels({
+export default function generateSheetXmlRels(
 	sheetIndex,
 	sheetId,
 	sheetOptions,
+	drawingIsEmpty,
 	features
-}) {
+) {
 	let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
 		'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
 			// Each sheet has at most one "drawing", so a globally-unique drawing ID is assumed to be the sheet ID.
-			getDrawingRelationshipXml(sheetId) +
+			(drawingIsEmpty ? '' : `<Relationship Id="rId-drawing-1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${sheetId}.xml"/>`) +
 			// Apply any plugins that insert additional content to this XML.
 			getAdditionalContent(
 				'xl/worksheets/_rels/sheet{id}.xml.rels',
@@ -30,8 +31,4 @@ export default function generateSheetXmlRels({
 	)
 
 	return xml
-}
-
-export function getDrawingRelationshipXml(sheetId) {
-	return `<Relationship Id="rId-drawing-1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${sheetId}.xml"/>`
 }

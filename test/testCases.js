@@ -331,17 +331,56 @@ export default {
 		}
 	},
 
-	'auto-filter': {
+	'auto-filter-true-input-objects': {
 		args: () => [
-			data,
-			{ columns, autoFilter: true }
+			objects,
+			{ columns: columnsForObjects, autoFilter: true }
 		]
 	},
 
-	'auto-filter-cell-range': {
+	'auto-filter-row-range-and-column-range-input-objects': {
+		args: () => [
+			objects,
+			{
+				columns: columnsForObjects,
+				autoFilter: {
+					from: { row: 2, column: 2 },
+					to: { row: 1 + data.length, column: 3 }
+				}
+			}
+		]
+	},
+
+	'auto-filter-row-range-and-column-range': {
+		args: () => [
+			[['Pre-header row']].concat(data),
+			{
+				columns,
+				autoFilter: {
+					from: { row: 2, column: 2 },
+					to: { row: 1 + data.length, column: 3 }
+				}
+			}
+		]
+	},
+
+	'auto-filter-sticky-row': {
 		args: () => [
 			data,
-			{ columns, autoFilter: { row: 1, columns: [2, 3] } }
+			{
+				columns,
+				stickyRowsCount: 1,
+				autoFilter: {
+					from: {
+						row: 1,
+						column: 1
+					},
+					to: {
+						row: 3,
+						column: 3
+					}
+				}
+			}
 		]
 	},
 
@@ -474,7 +513,7 @@ export default {
 					columns
 				},
 				{
-					data,
+					data: data.map((row) => row.map(cell => String(cell.value) + ' 2')),
 					sheet: 'Sheet Two',
 					columns
 				}
@@ -741,7 +780,7 @@ export default {
 
 	// There was a bug when using conditional formatting with column span resulted in a corrupt file.
 	// https://github.com/catamphetamine/write-excel-file/issues/12
-	'conditional-formatting-background-color-red-with-column-span': {
+	'conditional-formatting-background-color-red-with-row-and-column-span-above-it': {
 		args: () => {
 			// Create `data` with `span`.
 			const dataSpan = data.slice()
@@ -750,10 +789,13 @@ export default {
 				dataSpan[i] = dataSpan[i].slice()
 				i++
 			}
-			dataSpan[1][0] = {
-				...dataSpan[1][0],
+			dataSpan[0][0] = {
+				...dataSpan[0][0],
+				rowSpan: 2,
 				span: 2
 			}
+			dataSpan[0][1] = null
+			dataSpan[1][0] = null
 			dataSpan[1][1] = null
 
 			return [
@@ -786,6 +828,72 @@ export default {
 				}
 			]
 		}
+	},
+
+	'conditional-formatting-data-bar-color-red': {
+		args: () => [
+			data,
+			{
+				columns,
+				conditionalFormatting: [{
+					cellRange: {
+						from: {
+							row: 2,
+							column: 1
+						},
+						to: {
+							row: 3,
+							column: 1
+						}
+					},
+					dataBar: {
+						color: '#cc0000'
+					}
+				}]
+			}
+		]
+	},
+
+	'conditional-formatting-formula-condition-background-color-green-and-data-bar-color-red-hidden-values': {
+		args: () => [
+			data,
+			{
+				columns,
+				conditionalFormatting: [{
+					cellRange: {
+						from: {
+							row: 2,
+							column: 1
+						},
+						to: {
+							row: 3,
+							column: 1
+						}
+					},
+					dataBar: {
+						color: '#cc0000',
+						showValue: false
+					}
+				}, {
+					cellRange: {
+						from: {
+							row: 2,
+							column: 3
+						},
+						to: {
+							row: 3,
+							column: 3
+						}
+					},
+					condition: {
+						formula: '$A2>100'
+					},
+					style: {
+						backgroundColor: '#00сс00'
+					}
+				}]
+			}
+		]
 	},
 
 	'images-on-multiple-sheets': {

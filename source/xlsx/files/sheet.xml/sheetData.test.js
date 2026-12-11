@@ -7,6 +7,18 @@ import sheetData from './sheetData.js'
 
 describe('sheet.xml/sheetData', () => {
   it('should generate rows', () => {
+    const findOrCreateCellStyle = () => {
+      return
+    }
+
+    const findOrCreateSharedString = (string) => {
+      return 0
+    }
+
+    const hasDefaultFont = true
+    const dateFormat = undefined
+    const features = []
+
     expect(sheetData(
       tag,
       [[{
@@ -16,17 +28,11 @@ describe('sheet.xml/sheetData', () => {
         value: 1000,
         type: Number
       }]],
-      {
-        findOrCreateSharedString(string) {
-          return 0
-        }
-      },
-      {
-        sheetIndex: 0,
-        sheetId: 1,
-        sheetOptions: {},
-        features: []
-      }
+      findOrCreateCellStyle,
+      findOrCreateSharedString,
+      hasDefaultFont,
+      dateFormat,
+      features
     )).to.equal(
     	'<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1"><v>1000</v></c></row></sheetData>'
     )

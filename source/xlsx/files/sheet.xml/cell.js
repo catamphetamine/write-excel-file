@@ -5,14 +5,12 @@ import convertDateToSerialNumber from '../../helpers/convertDateToSerialNumber.j
 
 export default function generateCell(
   tag,
-  {
-    value,
-    type,
-    cellStyleId,
-    findOrCreateSharedString
-  },
   index,
-  rowIndex
+  rowIndex,
+  value,
+  type,
+  cellStyleId,
+  findOrCreateSharedString
 ) {
   // Empty cells could be skipped completely,
   // if they don't have a style applied to them,

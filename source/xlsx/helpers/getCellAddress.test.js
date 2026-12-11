@@ -4,8 +4,14 @@ import { expect } from 'chai'
 import getCellAddress from './getCellAddress.js'
 
 describe('getCellAddress()', () => {
-  it('should create cell address A1 (row 1, column 1)', () => {
+  it('should create "relative", "absolute" or "mixed" cell reference (row 1, column 1)', () => {
     expect(getCellAddress(0, 0)).to.equal('A1')
+    expect(getCellAddress(0, 0, false)).to.equal('A1')
+    expect(getCellAddress(0, 0, false, false)).to.equal('A1')
+    expect(getCellAddress(0, 0, true)).to.equal('A$1')
+    expect(getCellAddress(0, 0, true, false)).to.equal('A$1')
+    expect(getCellAddress(0, 0, true, true)).to.equal('$A$1')
+    expect(getCellAddress(0, 0, false, true)).to.equal('$A1')
   })
 
   it('should create cell address AD3 (row 3, column 30)', () => {

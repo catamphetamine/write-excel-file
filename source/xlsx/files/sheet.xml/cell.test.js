@@ -14,7 +14,6 @@ describe('generateCell()', () => {
 
     it('should create a cell', () => {
       expect(generateCell(0, 0, 'Test', String, undefined, () => 0)).to.equal(
-        // '<c r="A1" t="inlineStr"><is><t>Test</t></is></c>'
         '<c r="A1" t="s"><v>0</v></c>'
       )
     })
@@ -42,7 +41,6 @@ describe('generateCell()', () => {
     it('should create a cell', () => {
       const cellStyleId = 123
       expect(generateCell(0, 0, new Date(Date.UTC(2020, 11, 30)), Date, cellStyleId, () => 0))
-        // .to.equal('<c r="B1" t="inlineStr"><is><t>example@domain.com</t></is></c>')
         .to.equal(`<c r="A1" s="${cellStyleId}"><v>44195</v></c>`)
     })
 
@@ -70,14 +68,12 @@ function generateCell(
 ) {
   return generateCell_(
     tag,
-    {
-      value,
-      type,
-      cellStyleId,
-      findOrCreateSharedString
-    },
     columnIndex,
-    rowIndex
+    rowIndex,
+    value,
+    type,
+    cellStyleId,
+    findOrCreateSharedString
   )
 }
 

@@ -1,12 +1,12 @@
 import getAdditionalContent from '../helpers/features/getAdditionalContent.js'
 import transformContent from '../helpers/features/transformContent.js'
 
-export default function generateDrawingXmlRels({
+export default function generateDrawingXmlRels(
 	sheetIndex,
 	sheetId,
 	sheetOptions,
 	features
-}) {
+) {
 	let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
 		'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
 			// Apply any plugins that insert additional content to this XML.
