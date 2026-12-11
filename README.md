@@ -522,6 +522,7 @@ The following sheet-specific options could be passed as part of the second argum
 * `showGridLines: boolean` — Pass `false` to hide grid lines.
 * `rightToLeft: boolean` — Pass `true` to use right-to-left layout. This is used in right-to-left languages like Arabic.
 * `zoomScale: number` — Initial zoom factor. For example, `1.5` would scale the sheet to 150%.
+* `autoFilter: object` — Adds filter buttons to a range of cells. See [Auto Filter](#auto-filter).
 
 ## Global Options
 
@@ -747,6 +748,40 @@ A conditional formatting rule is defined by properties:
     * Border
 
 P.S. When viewing a spreadsheet, if multiple conditional formatting rules "conflict" over the same cell, only the first rule to match the condition will be applied to that cell.
+</details>
+
+## Auto Filter
+
+[Auto Filter](https://support.microsoft.com/en-us/office/filter-data-in-a-range-or-table-01832226-31b5-4568-8806-38c37dcc180e) is an `.xlsx` standard feature that adds a dropdown button to each column of a range of cells, letting a reader sort and filter the rows without changing the document.
+
+<details>
+<summary>To add an auto filter to a sheet, pass an <code>autoFilter</code> option describing the range of cells it applies to.</summary>
+
+######
+
+```js
+await writeXlsxFile(data, {
+  autoFilter: {
+    // The top-left cell of the range, including the header row.
+    from: {
+      row: 1,
+      column: 1
+    },
+    // The bottom-right cell of the range.
+    to: {
+      row: 100,
+      column: 3
+    }
+  },
+  filePath: '/path/to/file.xlsx'
+})
+```
+
+Row and column numbers start from `1`.
+
+The first row of the range is the header row: it is the one that gets the dropdown buttons, and its cell values become the filter names. Include the data rows in the range too, otherwise there is nothing to filter.
+
+An auto filter can be combined with `stickyRowsCount: 1` so that the header row with the filter buttons stays visible while scrolling.
 </details>
 
 ## Browser Support
