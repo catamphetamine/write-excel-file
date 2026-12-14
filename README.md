@@ -896,7 +896,7 @@ await writeExcelFile(sheetData, { conditionalFormatting }).toFile(...)
 
 A conditional formatting rule is defined by properties:
 
-* `cells` — An object specifying a cell range that the rule could be applied to, i.e. it limits the bounds of the rule.
+* `cellRange` — An object specifying a cell range that the rule could be applied to, i.e. it limits the bounds of the rule.
   * `from` — Top-left cell
   * `to` — Bottom-right cell
   * Each cell is defined by:
