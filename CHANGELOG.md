@@ -1,3 +1,10 @@
+4.1.17 / 14.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/28) by [Oba Yang](https://github.com/zzoraemon043). It fixes unescaped quotes in conditional formatting value.
+
+https://github.com/catamphetamine/write-excel-file/pull/28
+
 4.1.14 / 14.12.2026
 ==================
 
