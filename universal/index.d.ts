@@ -6,7 +6,7 @@ import type { FileContent } from './FileContent.d.js'
 
 import type { ImageType } from '../types/features/images.d.js'
 
-import type { SheetWithDataRowsOrObjects } from '../types/Sheet.d.js'
+import type { Sheet } from '../types/Sheet.d.js'
 import type { SheetOptions } from '../types/SheetOptions.d.js'
 import type { SheetOptionsForObjects } from '../types/SheetOptionsForObjects.d.js'
 import type { Row } from '../types/SheetData.d.js'
@@ -40,7 +40,7 @@ declare function writeXlsxFile<Object>(
 
 // Multiple sheets
 declare function writeXlsxFile(
-	sheets: SheetWithDataRowsOrObjects<FileContent>[],
+	sheets: Sheet<FileContent>[],
 	options?: Options<FileContent>
 ): ReturnType;
 

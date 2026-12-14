@@ -1,3 +1,8 @@
+4.1.14 / 14.12.2026
+==================
+
+* Fixed [TypeScript](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/124).
+
 4.1.13 / 11.12.2026
 ==================
 
