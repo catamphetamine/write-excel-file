@@ -166,7 +166,9 @@ function createConditionalFormattingRuleElement(conditionalFormattingRule, prior
 
 function formatValue(value) {
 	if (typeof value === 'string') {
-		return '"' + value + '"'
+		// A string literal in a formula is wrapped in double quotes,
+		// and a double quote inside it is escaped by doubling it.
+		return '"' + value.replace(/"/g, '""') + '"'
 	}
 	return String(value)
 }
