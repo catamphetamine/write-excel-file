@@ -1,15 +1,49 @@
-image: node:16
+image: node:18
 
+# A list of stages that're used in GitLab CI.
+# By default, it creates 3 stages: "build", "test", "deploy".
+# Tasks that don't have a stage specified explicitly get assigned to "test" stage.
+stages:
+  - test
+
+# Caches `node_modules/` based on `package-lock.json`
+# so subsequent runs install dependencies faster.
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+
+# Runs unit tests.
+test:
+  stage: test
+  script:
+    # `npm ci` performs a clean, reproducible install from `package-lock.json`
+    # (recommended over `npm install` for CI).
+    - npm ci
+    - npm test
+  # Only run the tests after pushing to the "main" branch.
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"
+
+# Generates the demo website.
 pages:
+  # Generates the files for the website.
+  # Puts then in a directory called "public".
   script:
   - npm install
   - npm run build
   - mv ./bundle ./public
   - cp --recursive ./website/* ./public/
 
+  # Serve the contents of the "public" directory.
   artifacts:
     paths:
     - public
 
+  # Run the `pages` task only when pushed to the "main" branch.
+  # Sidenote: `only` directive is officially deprecated in GitLab,
+  # prefer using `rules` directive instead.
   only:
   - main

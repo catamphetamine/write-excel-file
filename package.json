@@ -1,6 +1,6 @@
 {
   "name": "write-excel-file",
-  "version": "4.1.17",
+  "version": "4.1.18",
   "description": "Write simple `*.xlsx` files in a browser or Node.js",
   "type": "module",
   "exports": {
@@ -60,7 +60,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "archiver-node": "^8.0.9",
+    "archiver-node": "^9.0.1",
     "fflate": "^0.8.4"
   },
   "devDependencies": {

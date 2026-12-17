@@ -1,5 +1,6 @@
 import path from 'node:path'
 import fs from 'node:fs'
+import { Buffer } from 'node:buffer'
 
 import writeXlsxFile from '../source/export/writeXlsxFileUniversal.js'
 
@@ -20,12 +21,12 @@ describe('writeXlsxFile (test cases) (/universal)', function() {
 		// Empty string passed as sheet name.
 		// https://gitlab.com/catamphetamine/write-excel-file/-/issues/49
 		// Doesn't throw an error because it autogenerates a sheet name in such case.
-		const blob = await writeXlsxFile(
+		const arrayBuffer = await writeXlsxFile(
 			[[1, 2, 3], [4, 5, 6]]
-		).toBlob()
+		).toArrayBuffer()
 
 		const filePath = path.join(OUTPUT_DIRECTORY, 'universal-single-thread-export' + '.xlsx')
 
-		fs.writeFileSync(filePath, await blob.bytes())
+		fs.writeFileSync(filePath, Buffer.from(arrayBuffer))
 	})
 })

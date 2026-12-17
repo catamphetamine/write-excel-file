@@ -1,3 +1,9 @@
+4.1.18 / 17.12.2026
+==================
+
+* Updated `archiver-node` dependency to the latest version (`8` → `9`), which fixes `readdir-glob` dependency's security issue ([1](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/123), [2](https://github.com/catamphetamine/write-excel-file/issues/27)).
+  * Node.js version support stays at `>= 18` because `write-excel-file` doesn't really use the `readdir-glob` part of `archiver-node` package.
+
 4.1.17 / 14.12.2026
 ==================
 
