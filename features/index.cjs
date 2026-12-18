@@ -1,4 +1,5 @@
 exports.meta = require('../commonjs/xlsx/features/meta.js').default
+exports.headerFooter = require('../commonjs/xlsx/features/headerFooter.js').default
 
 // The following per-sheet features could also be `import`ed on demand
 // rather than being included in the bundle by default.

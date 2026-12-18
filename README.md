@@ -818,6 +818,54 @@ await writeExcelFile(sheetData, {
 ```
 </details>
 
+## Header & Footer
+
+["Header" and "footer"](https://www.youtube.com/watch?v=UbYcYXfHwII) are the content that will be repeated at the top and at the bottom of every printed page.
+
+<details>
+<summary>To add a "header" or a "footer" to a sheet, pass <code>header</code> or <code>footer</code> option, and enable the <code>headerFooter</code> feature.</summary>
+
+######
+
+"Header" or "footer" content can only be text, and although images are possible, they aren't currently supported.
+
+"Header" or "footer" content could be split into 3 parts: left, center and right. For example, a "header" could consist of a document code on the left, a title in the center, and "Page 1 of 3" on the right.
+
+When specifying a `header` or `footer` option for a sheet, its value should be an object with three optional string properties: `left`, `center` and `right`.
+
+```js
+import { headerFooter } from 'write-excel-file/features'
+
+const sheetOptions = {
+  header: { left: 'DOC-001', center: 'Budget' },
+  footer: { center: 'Page &P of &N' }
+}
+
+await writeExcelFile(sheetData, sheetOptions, { features: [headerFooter] }).toFile(...)
+```
+
+Each string can be no longer than `255` characters, and may include special control sequences starting with an `&` character — those're called "formatting codes":
+
+* Change the appearance:
+  * Turn on or turn off text style:
+    * `&B` — bold. `&I` — italic. `&U` — underline. `&E` — double underline. `&S` — strikethrough. `&X` — superscript. `&Y` — subscript.
+  * Set the font:
+    * `&"Arial,Bold"` — font.
+    * `&12` — font size, in points.
+    * `&KFF0000` — text color, in `RRGGBB` format.
+* Insert value:
+  * `&P` — page number. `&N` — number of pages.
+  * `&D` — date. `&T` — time.
+  * `&A` — sheet name.
+  * `&F` — file name. `&Z` — file path.
+* Insert media:
+  * `&G` — picture, not supported.
+* Insert literal:
+  * `&&` — a literal ampersand.
+
+A literal ampersand must be written as `&&` in order to not confuse it with a start of a "formatting code". For example, `"R&D"` should be written as `"R&&D"`.
+</details>
+
 ## Images
 
 An `.xlsx` file could include images. Images reside in their own layer above any other data in a sheet. Each separate sheet has its own separate layer of images.
@@ -1047,26 +1095,14 @@ This dependency could be removed if `writeExcelFileNode.js` file was rewritten w
 * [Marco "Gatto" Boffo](https://github.com/scaccogatto) — Added "Data Bar" feature ([1](https://github.com/catamphetamine/write-excel-file/pull/20)). Added "AutoFilter" feature ([1](https://github.com/catamphetamine/write-excel-file/pull/19)).
 * [Isaac Laquerre](https://github.com/IsaacLaquerre) — Added "conditional formatting" feature ([1](https://github.com/catamphetamine/write-excel-file/pull/10)). Added "zoom scale" feature ([1](https://github.com/catamphetamine/write-excel-file/pull/10)). Fixed a minor presentational bug when all sheet tabs were initially shown as selected ([1](https://github.com/catamphetamine/write-excel-file/pull/10)).
 * [@Monotoby](https://github.com/Miniontoby) — Added images feature ([1](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/5))
+* [Arthur Duarte](https://github.com/arthurduarte1) — Added "Header & Footer" feature ([1](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/11))
 * [Waldir Denver](https://gitlab.com/wdenver2007) — Added `showGridLines` option ([1](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/2))
 * [Alexis Joel Leite Paracampo](https://github.com/AlexisLeite) — Added `textRotation` parameter ([1](https://github.com/catamphetamine/write-excel-file/pull/7))
-* [Oba Yang](https://github.com/zzoraemon043) — Fixed output of strings that look like `_xHHHH_` ([1](https://github.com/catamphetamine/write-excel-file/pull/26)). Fixed conversion from `Date` to "serial" ([1](https://github.com/catamphetamine/write-excel-file/pull/25)). Fixed duplicate sheet names ([1](https://github.com/catamphetamine/write-excel-file/pull/23)). Fixed incorrect filtering of "illegal" XML 1.0 characters ([1](https://github.com/catamphetamine/write-excel-file/pull/22)).
+* [Oba Yang](https://github.com/zzoraemon043) — Fixed output of strings that look like `_xHHHH_` ([1](https://github.com/catamphetamine/write-excel-file/pull/26)). Fixed conversion from `Date` to "serial" ([1](https://github.com/catamphetamine/write-excel-file/pull/25)). Fixed duplicate sheet names ([1](https://github.com/catamphetamine/write-excel-file/pull/23)). Fixed incorrect filtering of "illegal" XML 1.0 characters ([1](https://github.com/catamphetamine/write-excel-file/pull/22)). Fixed unescaped quotes in conditional formatting value ([1](https://github.com/catamphetamine/write-excel-file/pull/28)).
 * [Kjetil Klaussen](https://github.com/bulldetektor) — Suggested an [enhancement](https://gitlab.com/catamphetamine/write-excel-file/-/work_items/121) that reuses built-in formats. Fixed object prototype properties bug ([1](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/10)).
 * [Daniel Bly](https://gitlab.com/dan672) — Fixed incorrect `t="f"` attribute on formula `<c>`ells ([1](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/6))
 * [Benjamin Menant](https://github.com/bmenant) — Fixed TypeScript in `/node` export ([1](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/9))
 * [coding-jj](https://github.com/coding-jj) — Fixed "sticky" rows/columns option bug ([1](https://github.com/catamphetamine/write-excel-file/issues/24)).
-
-
-
-
-
-* [Stian Jensen](https://github.com/stianjensen) — Use `fflate` unzipper on server side ([1](https://github.com/catamphetamine/read-excel-file/pull/122), [2](https://github.com/catamphetamine/read-excel-file/pull/123))
-* [Etienne Prothon](https://github.com/EtienneProthon) — Reject non `.xlsx` files, including the legacy binary `.xls` files ([1](https://gitlab.com/catamphetamine/read-excel-file/-/merge_requests/11)). Fix parsing of "encoded" characters ([1](https://gitlab.com/catamphetamine/read-excel-file/-/merge_requests/10)).
-* [Osama Ansar](https://github.com/OsamaAnsar) — Decode `_x`-encoded strings ([1](https://github.com/catamphetamine/read-excel-file/pull/126)). Fixed parsing artificial boolean values `"true"`/`"false"` ([1](https://github.com/catamphetamine/read-excel-file/pull/127)).
-* [Jakub Stasiak](https://github.com/jstasiak) — Support `ArrayBufferView` input ([1](https://github.com/catamphetamine/read-excel-file/pull/130))
-* [Koh Hom(Xu Feng)](https://github.com/clean99) — Fixed sheet names that're equal to javascript object prototype property names ([1](https://github.com/catamphetamine/read-excel-file/pull/138))
-* [Oba Yang](https://github.com/zzoraemon043) — Fixed reading cells that're formatted with Japanese or Taiwanese era dates ([1](https://github.com/catamphetamine/read-excel-file/pull/137)). Fixed reading cells of type date ([1](https://github.com/catamphetamine/read-excel-file/pull/139)). Fixed reading "serial" date timestamps ([1](https://github.com/catamphetamine/read-excel-file/pull/140)). Fixed unescaped quotes in conditional formatting value ([1](https://github.com/catamphetamine/write-excel-file/pull/28)).
-* [bardrop](https://github.com/bardrop) — Fixed rounding of Excel Date serial numbers ([1](https://github.com/catamphetamine/read-excel-file/pull/133)). Fixed parsing of `Integer`s larger than 32 bits ([1](https://github.com/catamphetamine/read-excel-file/pull/142)).
-* [Rúben Aguiar](https://github.com/raguiar9080) — Fixed reading cells that have no address specified ([1](https://github.com/catamphetamine/read-excel-file/pull/132))
 
 ## GitHub
 

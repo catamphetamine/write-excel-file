@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import TEST_CASES, { data, columns } from './testCases.js'
 
 import meta from '../source/xlsx/features/meta.js'
+import headerFooter from '../source/xlsx/features/headerFooter.js'
 
 const IMAGES_DIRECTORY = path.resolve('./test/images')
 
@@ -37,6 +38,22 @@ export default {
 						// Exclude some of the properties to check that they're ignored in that case.
 						// lastPrinted: new Date()
 					})]
+				}
+			]
+		}
+	},
+
+	'header-footer-feature': {
+		args: () => {
+			return [
+				data,
+				{
+					columns,
+          header: { left: 'DOC-001', center: 'Budget && Stuff', right: '&D' },
+          footer: { center: 'Page &P of &N' }
+				},
+				{
+					features: [headerFooter]
 				}
 			]
 		}

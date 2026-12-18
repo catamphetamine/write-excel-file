@@ -1,3 +1,8 @@
+4.1.19 / 18.12.2026
+==================
+
+* Merged a [feature](https://gitlab.com/catamphetamine/write-excel-file/-/merge_requests/11) by [Arthur Duarte](https://github.com/arthurduarte1). It adds "Header & Footer" feature.
+
 4.1.18 / 17.12.2026
 ==================
 
