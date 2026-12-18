@@ -2,7 +2,7 @@ import type { ConditionalFormattingParameters } from './features/conditionalForm
 import type { ImagesParameters } from './features/images.d.js'
 import type { StickyRowsOrColumnsParameters } from './features/stickyRowsOrColumns.d.js'
 import type { AutoFilterParameters } from './features/autoFilter.d.js'
-import type { HeaderFooterParameters } from './features/headerFooter.d.js'
+import type { PrintedPageHeaderFooterParameters } from './features/printedPageHeaderFooter.d.js'
 
 type Orientation = 'landscape';
 
@@ -10,7 +10,7 @@ export interface SheetOptionsColumn {
 	width?: number;
 }
 
-export interface SheetOptions<FileContent> extends AutoFilterParameters, HeaderFooterParameters, StickyRowsOrColumnsParameters, ConditionalFormattingParameters, ImagesParameters<FileContent> {
+export interface SheetOptions<FileContent> extends AutoFilterParameters, PrintedPageHeaderFooterParameters, StickyRowsOrColumnsParameters, ConditionalFormattingParameters, ImagesParameters<FileContent> {
 	sheet?: string;
 	orientation?: Orientation;
 	showGridLines?: boolean;

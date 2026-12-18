@@ -26,8 +26,8 @@ const HEADER_FOOTER_SECTIONS = [
 ]
 
 const SHEET_OPTION_NAME_TO_TAG_NAME = {
-	header: 'oddHeader',
-	footer: 'oddFooter'
+	printedPageHeader: 'oddHeader',
+	printedPageFooter: 'oddFooter'
 }
 
 // The 255-character limit is set by the specification.
@@ -94,7 +94,7 @@ export default {
 // Returns `undefined` when all sections are empty.
 function combineHeaderFooterSectionsIntoOneString(headerFooter) {
 	if (!isObject(headerFooter)) {
-		throw new TypeError(`\`header\` or \`footer\` must be an object`)
+		throw new TypeError(`${ERROR_MESSAGE_PREFIX}expected object: ${headerFooter}`)
 	}
 
 	let combinedString = ''
@@ -107,7 +107,7 @@ function combineHeaderFooterSectionsIntoOneString(headerFooter) {
 	}
 
 	if (combinedString.length > STRING_MAX_LENGTH) {
-		throw new Error('`header` or `footer` is too long')
+		throw new Error(`${ERROR_MESSAGE_PREFIX}too long: ${combinedString}`)
 	}
 
 	return combinedString
@@ -130,11 +130,13 @@ function validateString(string) {
 		}
 		const char = string[i + 1]
 		if (char === 'L' || char === 'C' || char === 'R') {
-			throw new Error(`"&${char}" not allowed in header/footer. Use \`left\`, \`center\` and \`right\` properties instead`)
+			throw new Error(`${ERROR_MESSAGE_PREFIX}"&${char}" not allowed. Use \`left\`, \`center\` and \`right\` properties instead`)
 		}
 		if (char === 'G') {
-			throw new Error('"&G" (picture) not supported in header/footer')
+			throw new Error(`${ERROR_MESSAGE_PREFIX}"&G" (picture) not supported`)
 		}
-		throw new Error(`"&" at position ${i} in header/footer is not a valid code. Use "&&" for an ampersand`)
+		throw new Error(`${ERROR_MESSAGE_PREFIX}"&" at position ${i} is not a valid code. Use "&&" for an ampersand`)
 	}
 }
+
+const ERROR_MESSAGE_PREFIX = 'Printed-page header/footer: '

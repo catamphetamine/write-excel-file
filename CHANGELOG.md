@@ -1,3 +1,10 @@
+4.1.20 / 18.12.2026
+==================
+
+* Renamed `headerFooter` feature to `printedPageHeaderFooter`.
+* Renamed `header` sheet option to `printedPageHeader`.
+* Renamed `footer` sheet option to `printedPageFooter`.
+
 4.1.19 / 18.12.2026
 ==================
 

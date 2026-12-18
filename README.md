@@ -818,30 +818,28 @@ await writeExcelFile(sheetData, {
 ```
 </details>
 
-## Header & Footer
+## Printed-Page Header & Footer
 
-["Header" and "footer"](https://www.youtube.com/watch?v=UbYcYXfHwII) are the content that will be repeated at the top and at the bottom of every printed page.
+[Printed-page "header" and "footer"](https://www.youtube.com/watch?v=UbYcYXfHwII) are the content that will be repeated at the top and at the bottom of every printed page.
 
 <details>
-<summary>To add a "header" or a "footer" to a sheet, pass <code>header</code> or <code>footer</code> option, and enable the <code>headerFooter</code> feature.</summary>
+<summary>To add a printed-page "header" or "footer" to a sheet, pass <code>printedPageHeader</code> or <code>printedPageFooter</code> option, and enable <code>printedPageHeaderFooter</code> feature.</summary>
 
 ######
 
-"Header" or "footer" content can only be text, and although images are possible, they aren't currently supported.
+Printed-page "header" or "footer" can only contain text, and although images are possible, they aren't currently supported.
 
-"Header" or "footer" content could be split into 3 parts: left, center and right. For example, a "header" could consist of a document code on the left, a title in the center, and "Page 1 of 3" on the right.
-
-When specifying a `header` or `footer` option for a sheet, its value should be an object with three optional string properties: `left`, `center` and `right`.
+Both "header" and "footer" content could be split into 3 parts: left, center and right. For example, a "header" could consist of a document code on the left, a title in the center, and "Page 1 of 3" on the right. So when specifying `printedPageHeader` or `printedPageFooter` option for a sheet, the value should be an object with three optional string properties: `left`, `center` and `right`.
 
 ```js
-import { headerFooter } from 'write-excel-file/features'
+import { printedPageHeaderFooter } from 'write-excel-file/features'
 
 const sheetOptions = {
-  header: { left: 'DOC-001', center: 'Budget' },
-  footer: { center: 'Page &P of &N' }
+  printedPageHeader: { left: 'DOC-001', center: 'Budget' },
+  printedPageFooter: { center: 'Page &P of &N' }
 }
 
-await writeExcelFile(sheetData, sheetOptions, { features: [headerFooter] }).toFile(...)
+await writeExcelFile(sheetData, sheetOptions, { features: [printedPageHeaderFooter] }).toFile(...)
 ```
 
 Each string can be no longer than `255` characters, and may include special control sequences starting with an `&` character — those're called "formatting codes":

@@ -1,28 +1,28 @@
 import type { Feature } from '../Feature.d.js'
 
-type HeaderFooterSection = string;
+type PrintedPageHeaderFooterSection = string;
 
-export interface HeaderFooter {
+export interface PrintedPageHeaderFooter {
 	/**
 	 * Text in the left section.
 	 * @example "DOC-001"
 	 **/
-	left?: HeaderFooterSection;
+	left?: PrintedPageHeaderFooterSection;
 
 	/**
 	 * Text in the center section.
 	 * @example "Budget"
 	 **/
-	center?: HeaderFooterSection;
+	center?: PrintedPageHeaderFooterSection;
 
 	/**
 	 * Text in the right section.
 	 * @example "Page &P of &N"
 	 **/
-	right?: HeaderFooterSection;
+	right?: PrintedPageHeaderFooterSection;
 }
 
-export interface HeaderFooterParameters {
+export interface PrintedPageHeaderFooterParameters {
 	/**
 	 * Text printed at the top of every page.
 	 * A section's text may contain the header and footer codes of the file format,
@@ -30,17 +30,17 @@ export interface HeaderFooterParameters {
 	 * A literal ampersand must be written as `&&`.
 	 * Each header string is limited to 255 characters, section codes included.
 	 **/
-	header?: HeaderFooter;
+	printedPageHeader?: PrintedPageHeaderFooter;
 
 	/**
 	 * Text printed at the bottom of every page.
 	 * Follows the same rules as `printHeader`.
 	 **/
-	footer?: HeaderFooter;
+	printedPageFooter?: PrintedPageHeaderFooter;
 }
 
 /**
  * Writes `printHeader` and `printFooter` sheet options.
- * Pass it in `features` option: `{ features: [HeaderFooter] }`.
+ * Pass it in `features` option: `{ features: [PrintedPageHeaderFooter] }`.
  **/
-export const headerFooter: Feature<any>;
+export const printedPageHeaderFooter: Feature<any>;
