@@ -343,7 +343,7 @@ Each column should be specified as an object with properties:
 * `value` — get the value for each (non-header) cell in this column
   * A function of two arguments — `object` and `objectIndex` — that returns a cell value
 * (optional) `type` — sets the Excel type for all (non-header) cells in this column
-  * `String`, `Number`, `Boolean`, `Date` or `"Formula"`
+  * `String`, `Number`, `Boolean`, `Date` or [`"Formula"`](#formulas)
   * When not specified, will be derived from each cell's `value`
   * Can be used for empty cells
 
@@ -465,15 +465,15 @@ const columns = [
 A cell object could also specify a `type` property — the Excel type of the cell. When not specified, it will be automatically derived from the `value` property, or default to `String` if the `value` is empty or not supported.
 
 Possible `type`:
-* `String` — Example: `type: String` and `value: 'Text'`
+* `String` — Example: `type: String` and `value: "Text"`
 * `Number` — Example: `type: Number` and `value: 123`
 * `Boolean` — Example: `type: Boolean` and `value: true`
 * `Date` — Example: `type: Date` and `value: new Date()`
-* `'Formula'` — Example: `type: 'Formula'` and `value: '=AVERAGE(A1:A10)'`
+* [`"Formula"`](#formulas) — Example: `type: "Formula"` and `value: "=AVERAGE(A1:A10)"`
 
 ## Cell Format
 
-A custom output `format` could be specified for cells with `type`: `Date`, `Number`, `String` or `"Formula"`. Its purpose is to display the "raw" cell value — for example, a number or a date — in a particular way: as a floating-point number with a specific number of decimal places, or as a percentage, or maybe as a date in a particular date format, etc.
+A custom output `format` could be specified for cells with `type`: `Number`, `Date`, `String` or [`"Formula"`](#formulas). Its purpose is to display the "raw" cell value — for example, a number or a date — in a particular way: as a floating-point number with a specific number of decimal places, or as a percentage, or maybe as a date in a particular date format, etc.
 
 <!--
 * `formatId: number` — A [built-in](https://xlsxwriter.readthedocs.io/format.html#format-set-num-format) Excel data format ID (like a date or a currency). Example: `4` for formatting `12345.67` as `12,345.67`.
@@ -490,7 +490,7 @@ Below are some of the commonly used `Number` formats.
   * `0%` — Percents. Example: `30%`.
   * `0.00%` — Percents with 2 decimal places. Example: `30.00%`.
 
-All `Date` cells must specify a `format`, unless a default [`dateFormat`](#sheet-options) option has been specified.
+All `Date` cells must specify a `format`, unless a default sheet-wide [`dateFormat`](#sheet-options) option has been specified.
 
   * `mm/dd/yy` — US date format. Example: `12/31/00` for December 31, 2000.
   * `mmm d yyyy` — Example: `Dec 31 2000`.
@@ -651,20 +651,27 @@ await writeExcelFile(sheetData, { columns }).toFile(...)
 ```
 </details>
 
+## Formulas
+
+A [cell object](#cell-object) with `type: "Formula"` produces a formula cell.
+
+One limitation is that it doesn't pre-compute such formulas. This totally isn't going to be an issue with any spreadsheet viewer application because they do evaluate formulas at runtime. Yet simpler `.xlsx` file readers like [read-excel-file](https://www.npmjs.com/package/read-excel-file) that don't support formula calculation at runtime will have a hard time reading such cells and may just give up and read such cells as empty when they realize that there's no pre-computed value.
+
 ## Features
 
-This package is quite minimal but at the same time quite extensible by providing custom "feature" implementations.
+This package is minimal yet extensible — with the help of an AI agent, a developer can add virtually any custom "feature" to it.
 
 ```js
 // Import TypeScript interfaces called `Feature` and `FileContent`.
 import type { Feature, FileContent } from 'write-excel-file/node'
 
-// This is an implementation of a custom "feature".
+// This is an implementation of a custom "feature" (more on that later).
 // It must implement the `Feature` TypeScript interface.
 const myCustomFeature: Feature<FileContent> = {
   ...
 }
 
+// Include your feature in the list of `features` when calling `writeExcelFile()`.
 await writeExcelFile(
   data,
   { sheet: 'Sheet Name' },
