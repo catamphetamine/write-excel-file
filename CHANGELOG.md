@@ -1,3 +1,8 @@
+4.1.21 / 19.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/29) by [Oba Yang](https://github.com/zzoraemon043). It fixes `Date` values when used in conditional formatting rules.
+
 4.1.20 / 18.12.2026
 ==================
 
