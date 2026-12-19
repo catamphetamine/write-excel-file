@@ -10,6 +10,7 @@ import hasFont from '../helpers/hasFont.js'
 import getFontXml from '../helpers/getFontXml.js'
 import getCellAddress from '../helpers/getCellAddress.js'
 import getXlsxColorForHexColor from '../helpers/getXlsxColorForHexColor.js'
+import convertDateToSerialNumber from '../helpers/convertDateToSerialNumber.js'
 
 export default {
 	files: {
@@ -169,6 +170,11 @@ function formatValue(value) {
 		// A string literal in a formula is wrapped in double quotes,
 		// and a double quote inside it is escaped by doubling it.
 		return '"' + value.replace(/"/g, '""') + '"'
+	}
+	if (value instanceof Date) {
+		// A date in a formula is its "serial" number, the same number
+		// that a date cell holds.
+		return String(convertDateToSerialNumber(value))
 	}
 	return String(value)
 }

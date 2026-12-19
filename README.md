@@ -962,6 +962,7 @@ A conditional formatting rule is defined by properties:
     * Compare to two values — `value` and `value2`:
       * `{ operator: '...', value: 100, value2: 200 }` — Matches any cells having a numeric value between `100` and `200` (inclusive).
     * Available `operator`s: `<`, `>`, `<=`, `>=`, `=`, `!=`, `...`
+    * A `value` could be a number, a string or a `Date`.
   * Matching an entire row by a formula:
     * `{ formula: '$A1="ERROR"' }` — Matches all rows having text `ERROR` in column `A`.
       * This dollar-sign technique is called "Mixed Reference with Fixed Column".

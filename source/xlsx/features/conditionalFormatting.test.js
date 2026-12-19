@@ -50,4 +50,21 @@ describe('conditionalFormatting', () => {
 			'<formula>100</formula>'
 		)
 	})
+
+	it('should write a Date value as a serial number', () => {
+		expect(getRuleXml({ operator: '>=', value: new Date(Date.UTC(2026, 0, 15)) })).to.include(
+			'<formula>46037</formula>'
+		)
+	})
+
+	it('should write both Date values of a "between" rule as serial numbers', () => {
+		expect(getRuleXml({
+			operator: '...',
+			value: new Date(Date.UTC(2026, 0, 15)),
+			value2: new Date(Date.UTC(2026, 0, 15, 12))
+		})).to.include(
+			'<formula>46037</formula>' +
+			'<formula>46037.5</formula>'
+		)
+	})
 })
