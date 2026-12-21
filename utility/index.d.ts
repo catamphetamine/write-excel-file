@@ -26,7 +26,7 @@ export function setMarkupInsideElement(xml: string, element: FoundElement, marku
 export function prependMarkupInsideElement(xml: string, element: FoundElement, markup: string): string;
 export function appendMarkupInsideElement(xml: string, element: FoundElement, markup: string): string;
 export function sanitizeAttributeName(attributeName: string): string;
-export function sanitizeAttributeValue(attributeValue: string): string;
+export function sanitizeAttributeValue(attributeValue: string, options?: { xstring?: boolean }): string;
 export function sanitizeTextContent(textContent: string): string;
 export function getCellAddress(rowIndex: number, columnIndex: number, absoluteRow?: boolean, absoluteColumn?: boolean): string;
 export function convertDateToSerialNumber(date: Date): number;

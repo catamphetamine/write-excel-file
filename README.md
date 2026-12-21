@@ -715,6 +715,7 @@ When choosing "raw" XML markup manipulation, one could utilize the few ["helper"
 * `appendMarkupInsideElement(xml, element, addedXml)` — Appends XML inside a given `element`.
 * `sanitizeAttributeName('attribute')` — "Sanitizes" a string for output as an attribute name. Removes any illegal characters. Escapes any "special" characters.
 * `sanitizeAttributeValue('value')` — "Sanitizes" a string for output as an attribute value. Removes any illegal characters. Escapes any "special" characters.
+  * By default, it also escapes any substrings that look like `_xHHHH_` escape sequences of the `ST_Xstring` type. When the attribute is of some other type, for example, the `Target` of a `<Relationship/>` which is a URL, pass `{ xstring: false }` as the second argument to keep such substrings as is. `getOpeningTagMarkup()` and `getSelfClosingTagMarkup()` already do that for the `Target` of a `<Relationship/>`.
 * `sanitizeTextContent('text')` — "Sanitizes" a string for output as text content of an XML element. Removes any illegal characters. Escapes any "special" characters.
 * `getCellAddress(rowIndex, columnIndex)` — Converts cell row and column indexes to an address like `A1`, `B2`, etc.
 * `convertDateToSerialNumber(date)` — Converts a `Date` to an XLSX ["serial number"](https://support.microsoft.com/en-us/office/date-systems-in-excel-e7fe7167-48a9-4b96-bb53-5612a800b487).

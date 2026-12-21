@@ -7,5 +7,5 @@ import getAttributesString from './getAttributesString.js'
  * @returns {string}
  */
 export default function getOpeningTagMarkup(tagName, attributes) {
-	return '<' + tagName + (attributes ? getAttributesString(attributes) : '') + '>'
+	return '<' + tagName + (attributes ? getAttributesString(attributes, tagName) : '') + '>'
 }

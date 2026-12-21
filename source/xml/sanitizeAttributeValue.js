@@ -6,9 +6,11 @@ import escapeSubstringsThatLookLikeEscapedStrings from './escapeSubstringsThatLo
 /**
  * Removes invalid characters and escapes "speciaL" characters in an XML attribute's value.
  * @param {string} attributeValue
+ * @param {object} [options]
+ * @param {boolean} [options.xstring] — Pass `false` when the attribute isn't of the `ST_Xstring` type, for example, the `Target` of a `<Relationship/>`, which is an `xsd:anyURI`. Such values aren't decoded by `.xlsx` file readers, so "_xHHHH_" substrings in them shouldn't be escaped.
  * @returns {string}
  */
-export default function sanitizeAttributeValue(attributeValue) {
+export default function sanitizeAttributeValue(attributeValue, { xstring = true } = {}) {
 	if (typeof attributeValue !== 'string') {
 		throw new TypeError('Argument must be a string')
 	}
@@ -34,7 +36,9 @@ export default function sanitizeAttributeValue(attributeValue) {
 	// as if it was an escaped character.
 	// The fix is to just escape the leading "_" character.
 	// https://github.com/catamphetamine/write-excel-file/pull/26
-	attributeValue = escapeSubstringsThatLookLikeEscapedStrings(attributeValue)
+	if (xstring) {
+		attributeValue = escapeSubstringsThatLookLikeEscapedStrings(attributeValue)
+	}
 
 	// Escape "special" characters.
 	return escapeXmlSpecialCharacters(attributeValue, { isAttributeValue: true })
