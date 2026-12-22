@@ -1,3 +1,10 @@
+4.1.22 / 22.12.2026
+==================
+
+* Fixed an [issue](https://github.com/catamphetamine/write-excel-file/pull/30) when every attribute value or text content was escaped as if it was an `ST_Xstring`. Now only the actual `ST_Xstring`s are escaped.
+
+* The `/utility` subpackage exports an additional function called `escapeXString()`. It should be used on any text content or attribute value that is an `ST_Xstring`.
+
 4.1.21 / 19.12.2026
 ==================
 

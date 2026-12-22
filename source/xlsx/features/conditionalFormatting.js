@@ -1,5 +1,6 @@
 import sanitizeTextContent from '../../xml/sanitizeTextContent.js'
 import sanitizeAttributeValue from '../../xml/sanitizeAttributeValue.js'
+import escapeXString from '../../xml/escapeXString.js'
 import insertElementMarkupAccordingToOrderOfSiblings from '../../xml/insertElementMarkupAccordingToOrderOfSiblings.js'
 
 import hasFill from '../helpers/hasFill.js'
@@ -117,15 +118,15 @@ function createConditionalFormattingRuleElement(conditionalFormattingRule, prior
 
 		if (formula) {
 			return `<cfRule type="expression" dxfId="${dxfId}" priority="${priority}">` +
-					`<formula>${sanitizeTextContent(formula)}</formula>` +
+					`<formula>${sanitizeTextContent(escapeXString(formula))}</formula>` +
 				'</cfRule>'
 		}
 
 		if (operator) {
 			return `<cfRule type="cellIs" operator="${getXlsxOperatorName(operator)}" dxfId="${dxfId}" priority="${priority}">` +
-					`<formula>${sanitizeTextContent(formatValue(value))}</formula>` +
+					`<formula>${sanitizeTextContent(escapeXString(formatValue(value)))}</formula>` +
 					(getXlsxOperatorName(operator) === 'between'
-						? `<formula>${sanitizeTextContent(formatValue(value2))}</formula>`
+						? `<formula>${sanitizeTextContent(escapeXString(formatValue(value2)))}</formula>`
 						: ''
 					) +
 				'</cfRule>'

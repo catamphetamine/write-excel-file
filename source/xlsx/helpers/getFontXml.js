@@ -1,4 +1,6 @@
 import sanitizeAttributeValue from '../../xml/sanitizeAttributeValue.js'
+import escapeXString from '../../xml/escapeXString.js'
+
 import getXlsxColorForHexColor from './getXlsxColorForHexColor.js'
 
 export default function getFontXml(font, { isDefaultGenericFont } = {}) {
@@ -16,7 +18,7 @@ export default function getFontXml(font, { isDefaultGenericFont } = {}) {
 	// Apply `fontFamily`
 	if (fontFamily) {
 		// `<name/>` element specifies the actual typeface name, such as "Calibri" or "Arial".
-		xml += `<name val="${sanitizeAttributeValue(fontFamily)}"/>`
+		xml += `<name val="${sanitizeAttributeValue(escapeXString(fontFamily))}"/>`
 	}
 
 	// Apply `fontSize`

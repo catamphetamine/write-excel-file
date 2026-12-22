@@ -492,6 +492,7 @@ Below are some of the commonly used `Number` formats.
 
 All `Date` cells must specify a `format`, unless a default sheet-wide [`dateFormat`](#sheet-options) option has been specified.
 
+  * Note that `/` is treated not as a literal `"/"` character but rather a locale-aware date separator token, which could render differently depending on the user's locale.
   * `mm/dd/yy` — US date format. Example: `12/31/00` for December 31, 2000.
   * `mmm d yyyy` — Example: `Dec 31 2000`.
   * `d mmmm yyyy` — Example: `31 December 2000`.
@@ -613,9 +614,15 @@ This package uses [workers](https://developer.mozilla.org/docs/Web/API/Web_Worke
 
 But if you have an issue with workers, you can just turn them off by passing a `worker: false` option, and it will switch to single-threaded mode.
 
+<details>
+<summary>Example</summary>
+
+######
+
 ```js
 await writeExcelFile(sheetData, { worker: false }).toFile(...)
 ```
+</details>
 
 ## Content Security Policy
 
@@ -625,6 +632,11 @@ If you happen to get this error:
 
 Then it means that your website has been configured with an overly-strict [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP), preventing the page from accessing non-pre-approved URLs.
 
+<details>
+<summary>How to fix</summary>
+
+######
+
 To fix that, you'll have to [explicitly](https://centralcsp.com/en/blog/csp-blob-scheme) allow `"blob":` URLs in your `Content-Security-Policy` header:
 
 ```
@@ -632,6 +644,7 @@ Content-Security-Policy: worker-src 'self' blob:
 ```
 
 And if you don't feel like doing that, you can just [disable workers](#workers).
+</details>
 
 ## Convert Objects To 2D Array
 
@@ -716,6 +729,7 @@ When choosing "raw" XML markup manipulation, one could utilize the few ["helper"
 * `sanitizeAttributeName('attribute')` — "Sanitizes" a string for output as an attribute name. Removes any illegal characters. Escapes any "special" characters.
 * `sanitizeAttributeValue('value')` — "Sanitizes" a string for output as an attribute value. Removes any illegal characters. Escapes any "special" characters.
 * `sanitizeTextContent('text')` — "Sanitizes" a string for output as text content of an XML element. Removes any illegal characters. Escapes any "special" characters.
+* `escapeXString('text')` — Escapes text content or attribute value according to the rules of escaping an `ST_Xstring`. Use it on any text content or attribute value that is defined as `ST_Xstring` in the ECMA-376 SpreadsheetML schema (`sml.xsd`).
 * `getCellAddress(rowIndex, columnIndex)` — Converts cell row and column indexes to an address like `A1`, `B2`, etc.
 * `convertDateToSerialNumber(date)` — Converts a `Date` to an XLSX ["serial number"](https://support.microsoft.com/en-us/office/date-systems-in-excel-e7fe7167-48a9-4b96-bb53-5612a800b487).
 

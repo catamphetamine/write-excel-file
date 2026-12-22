@@ -3,6 +3,7 @@
 
 import isObject from '../helpers/isObject.js'
 
+import escapeXString from '../../xml/escapeXString.js'
 import findElement from '../../xml/findElement.js'
 import replaceElement from '../../xml/replaceElement.js'
 import sanitizeTextContent from '../../xml/sanitizeTextContent.js'
@@ -58,7 +59,7 @@ export default {
 							const combinedString = combineHeaderFooterSectionsIntoOneString(headerOrFooter)
 							if (combinedString) {
 								const tagName = SHEET_OPTION_NAME_TO_TAG_NAME[optionName]
-								elements.push(`<${tagName}>${sanitizeTextContent(combinedString)}</${tagName}>`)
+								elements.push(`<${tagName}>${sanitizeTextContent(escapeXString(combinedString))}</${tagName}>`)
 							}
 						}
 					}

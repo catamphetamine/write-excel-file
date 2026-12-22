@@ -1,4 +1,5 @@
 import sanitizeTextContent from '../../../xml/sanitizeTextContent.js'
+import escapeXString from '../../../xml/escapeXString.js'
 
 import getCellAddress from '../../helpers/getCellAddress.js'
 import convertDateToSerialNumber from '../../helpers/convertDateToSerialNumber.js'
@@ -52,7 +53,7 @@ export default function generateCell(
     throw new Error(`No \`format\` for \`Date\`${getCellCoordinatesInfo()}. Perhaps set a global \`dateFormat\``)
   }
 
-  const valueTextContent = getValueTextContent(type, value, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError)
+  const valueTextContent = getValueTextContent(type, value, false, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError)
   const typeAttribute = getTypeAttribute(type, throwInvalidCellTypeError)
 
   // The default value for `t` is `"n"` (a number or a date).
@@ -60,7 +61,7 @@ export default function generateCell(
     cellAttributes.t = typeAttribute
   }
 
-  const [valueOpeningTags, valueClosingTags] = getOpeningAndClosingTags(type)
+  const [valueOpeningTags, valueClosingTags] = getOpeningAndClosingTags(type, false)
 
   const cellXml = valueOpeningTags + valueTextContent + valueClosingTags
 
@@ -103,7 +104,7 @@ function getTypeAttribute(type, throwInvalidCellTypeError) {
   }
 }
 
-function getValueTextContent(type, value, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError) {
+function getValueTextContent(type, value, useInlineStrings, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError) {
   const throwInvalidCellValueTypeError = (expected) => {
     throw new Error(`Invalid cell value${getCellCoordinatesInfo()}: ${value}. Expected a ${expected}`)
   }
@@ -117,7 +118,7 @@ function getValueTextContent(type, value, findOrCreateSharedString, getCellCoord
   switch (type) {
     case String:
       if (typeof value === 'string') {
-        return findOrCreateSharedString(value)
+        return useInlineStrings ? sanitizeTextContent(escapeXString(value)) : findOrCreateSharedString(value)
       }
       throwInvalidCellValueTypeError('string')
 
@@ -143,7 +144,7 @@ function getValueTextContent(type, value, findOrCreateSharedString, getCellCoord
 
     case 'Formula':
       if (typeof value === 'string') {
-        return sanitizeTextContent(value)
+        return sanitizeTextContent(escapeXString(value))
       }
       throwInvalidCellValueTypeError('string')
 
@@ -152,25 +153,13 @@ function getValueTextContent(type, value, findOrCreateSharedString, getCellCoord
   }
 }
 
-const TAG_BRACKET_LEFT_REGEXP = /</g
-
-function getOpeningAndClosingTags(type) {
-  const openingTags = getOpeningTags(type)
-  return [
-    // Opening tags.
-    openingTags,
-    // Closing tags.
-    openingTags.replace(TAG_BRACKET_LEFT_REGEXP, '</')
-  ]
-}
-
-function getOpeningTags(type) {
+function getOpeningAndClosingTags(type, useInlineStrings) {
   switch (type) {
-    // case 'inlineStr':
-    //   return '<is><t>'
+    case String:
+      return useInlineStrings ? ['<is><t>', '</t></is>'] : ['<v>', '</v>']
     case 'Formula':
-      return '<f>'
+      return ['<f>', '</f>']
     default:
-      return '<v>'
+      return ['<v>', '</v>']
   }
 }

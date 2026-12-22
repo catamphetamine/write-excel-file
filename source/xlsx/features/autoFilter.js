@@ -3,6 +3,7 @@
 
 import insertElementMarkupAccordingToOrderOfSiblings from '../../xml/insertElementMarkupAccordingToOrderOfSiblings.js'
 import sanitizeTextContent from '../../xml/sanitizeTextContent.js'
+import escapeXString from '../../xml/escapeXString.js'
 import findElement from '../../xml/findElement.js'
 import appendMarkupInsideElement from '../../xml/appendMarkupInsideElement.js'
 
@@ -116,7 +117,7 @@ function getDefinedNamesXmlForAutoFilter(sheetsOptions) {
 			// Quoting it unconditionally is valid even when it wouldn't strictly be required,
 			// and it saves this code from having to reimplement the rules of when it is.
 			// A single quote inside a sheet name is escaped by doubling it.
-			xml += sanitizeTextContent(`'${sheet.replace(/'/g, "''")}'!${getAutoFilterCellRange(autoFilter, sheetOptions, true)}`)
+			xml += sanitizeTextContent(escapeXString(`'${sheet.replace(/'/g, "''")}'!${getAutoFilterCellRange(autoFilter, sheetOptions, true)}`))
 			xml += '</definedName>'
 		}
 		sheetIndex++

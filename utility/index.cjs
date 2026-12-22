@@ -13,6 +13,7 @@ exports.appendMarkupInsideElement = require('../commonjs/xml/appendMarkupInsideE
 exports.sanitizeAttributeName = require('../commonjs/xml/sanitizeAttributeName.js').default
 exports.sanitizeAttributeValue = require('../commonjs/xml/sanitizeAttributeValue.js').default
 exports.sanitizeTextContent = require('../commonjs/xml/sanitizeTextContent.js').default
+exports.escapeXString = require('../commonjs/xml/escapeXString.js').default
 exports.getOrderOfSiblings = require('../commonjs/xlsx/helpers/getOrderOfSiblings.js').default
 exports.getCellAddress = require('../commonjs/xlsx/helpers/getCellAddress.js').default
 exports.convertDateToSerialNumber = require('../commonjs/xlsx/helpers/convertDateToSerialNumber.js').default

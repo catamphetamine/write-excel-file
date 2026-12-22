@@ -1,4 +1,5 @@
 import sanitizeTextContent from '../../xml/sanitizeTextContent.js'
+import escapeXString from '../../xml/escapeXString.js'
 
 export default function generateSharedStringsXml(sharedStrings) {
 	let xml = '<?xml version="1.0"?>'
@@ -6,7 +7,7 @@ export default function generateSharedStringsXml(sharedStrings) {
 	for (const string of sharedStrings) {
 		const attributes = string.trim().length === string.length ? '' : ' xml:space="preserve"';
 		xml += `<si><t${attributes}>`
-		xml += sanitizeTextContent(string)
+		xml += sanitizeTextContent(escapeXString(string))
 		xml += '</t></si>'
 	}
 	xml += '</sst>'

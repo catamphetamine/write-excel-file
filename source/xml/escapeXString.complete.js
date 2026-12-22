@@ -1,3 +1,9 @@
+// This "total" kind of escaping `ST_Xstring`s is not currently used.
+// Instead, it uses a simpler approach of just escaping any `_xHHHH_` substrings
+// so that they're not confused with real `_xHHHH_` escape sequences, and then
+// it simply drops any characters that're "illegal" in XML 1.0 because those
+// don't carry any semantic meaning anyway. Such approach is simpler and slightly faster.
+
 /**
  * Encodes "illegal characters" using `_xHHHH_` escape sequences of the `ST_Xstring`
  * ("Escaped String") type (ECMA-376 Part 1, §22.9.2.19). Such escaping mechanism

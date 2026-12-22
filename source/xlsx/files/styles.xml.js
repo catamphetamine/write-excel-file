@@ -1,9 +1,12 @@
 import sanitizeAttributeValue from '../../xml/sanitizeAttributeValue.js'
+import escapeXString from '../../xml/escapeXString.js'
+
 import getFillXml from '../helpers/getFillXml.js'
 import getBorderXml from '../helpers/getBorderXml.js'
 import getFontXml from '../helpers/getFontXml.js'
 import hasAlignment from '../helpers/hasAlignment.js'
 import getAlignmentXml from '../helpers/getAlignmentXml.js'
+
 import getAdditionalContent from '../helpers/features/getAdditionalContent.js'
 import transformContent from '../helpers/features/transformContent.js'
 
@@ -33,7 +36,7 @@ export default function generateStylesXml(cellStyles, sheetsOptions, features) {
   if (formats.length > 0) {
     xml += `<numFmts count="${formats.length}">`
     for (let i = 0; i < formats.length; i++) {
-      xml += `<numFmt numFmtId="${FORMAT_ID_STARTS_FROM + i}" formatCode="${sanitizeAttributeValue(formats[i])}"/>`
+      xml += `<numFmt numFmtId="${FORMAT_ID_STARTS_FROM + i}" formatCode="${sanitizeAttributeValue(escapeXString(formats[i]))}"/>`
     }
     xml += `</numFmts>`
   }

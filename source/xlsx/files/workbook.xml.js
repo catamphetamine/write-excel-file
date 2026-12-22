@@ -2,6 +2,7 @@ import getAdditionalContent from '../helpers/features/getAdditionalContent.js'
 import transformContent from '../helpers/features/transformContent.js'
 
 import sanitizeAttributeValue from '../../xml/sanitizeAttributeValue.js'
+import escapeXString from '../../xml/escapeXString.js'
 import getElementXml from '../helpers/features/getElementXml.js'
 
 export default function generateWorkbookXml(
@@ -38,7 +39,7 @@ export default function generateWorkbookXml(
 						return tag('sheet', {
 							'r:id': `rId${sheetId}`,
 							sheetId,
-							name: sheetName
+							name: escapeXString(sheetName)
 						}, null, i)
 					}
 				).join('')
