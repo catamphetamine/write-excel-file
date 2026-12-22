@@ -25,8 +25,9 @@ npm-debug.log
 *.test.js
 
 # demo
-/bundle/index.html
-/bundle/lib/
+/bundle/*
+!/bundle/write-excel-file.min.js
+!/bundle/write-excel-file.min.js.map
 /website/
 
 # utility scripts used during the "build" phase
