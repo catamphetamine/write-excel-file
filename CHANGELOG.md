@@ -1,3 +1,8 @@
+4.1.23 / 22.12.2026
+==================
+
+* Fixed formulas. Now, instead of specifying them as `type: 'Formula'` and `value`, specify them as `type: ActualTypeOfResult`, `value: optionalPreComputedValue`, `formula: actualFormula`. See README for more details.
+
 4.1.22 / 22.12.2026
 ==================
 

@@ -101,11 +101,15 @@ function getCellXml(
 	let {
 		type,
 		value,
-		format
+		format,
+		formula
 	} = cellObject
 
 	if (isEmpty(value)) {
 		value = null
+		if (formula && !type) {
+			throw new Error(`\`type\` missing for \`formula\`: ${formula}`)
+		}
 	} else {
 		// Get cell value type.
 		if (type === undefined) {
@@ -154,6 +158,7 @@ function getCellXml(
 		rowIndex,
 		value,
 		type,
+		formula,
 		cellStyleId,
 		findOrCreateSharedString
 	)

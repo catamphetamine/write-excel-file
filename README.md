@@ -393,6 +393,7 @@ A cell object could have properties:
 
 * `value` — cell value of any supported kind: `123`, `"abc"`, `true`, etc
 * (optional) `type` — [cell type](#cell-type): if not specified, will be derived from the `value`
+* (optional) `formula` — [formula](#formulas) to calculate the `value`
 * (optional) `format` — [cell format](#cell-format): `"0.00%"`, `"mm/dd/yy"`, etc
 * (optional) any [style properties](#cell-style) — `color`, `backgroundColor`, etc
 
@@ -469,7 +470,6 @@ Possible `type`:
 * `Number` — Example: `type: Number` and `value: 123`
 * `Boolean` — Example: `type: Boolean` and `value: true`
 * `Date` — Example: `type: Date` and `value: new Date()`
-* [`"Formula"`](#formulas) — Example: `type: "Formula"` and `value: "=AVERAGE(A1:A10)"`
 
 ## Cell Format
 
@@ -666,9 +666,11 @@ await writeExcelFile(sheetData, { columns }).toFile(...)
 
 ## Formulas
 
-A [cell object](#cell-object) with `type: "Formula"` produces a formula cell.
+A [cell object](#cell-object) can specify a `formula` property if the cell value should be calculated using a formula. Example: `"AVERAGE(A1:A10)"`.
 
-One limitation is that it doesn't pre-compute such formulas. This totally isn't going to be an issue with any spreadsheet viewer application because they do evaluate formulas at runtime. Yet simpler `.xlsx` file readers like [read-excel-file](https://www.npmjs.com/package/read-excel-file) that don't support formula calculation at runtime will have a hard time reading such cells and may just give up and read such cells as empty when they realize that there's no pre-computed value.
+In that case, you must also specify either a `type` — the type of the formula result — or a pre-computed `value` (or both, if you want).
+
+Why specify a pre-computed `value`? Because this package won't pre-compute it for you. Not specifying a pre-computed `value` is totally fine with any spreadsheet viewer application because they do evaluate formulas at runtime anyway. Yet, simpler `.xlsx` file readers like [read-excel-file](https://www.npmjs.com/package/read-excel-file) that don't support formula calculation at runtime will have a hard time reading such cells and may just give up and read such cells as empty when they realize that there's no pre-computed value.
 
 ## Features
 

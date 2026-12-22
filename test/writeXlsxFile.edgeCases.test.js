@@ -69,6 +69,14 @@ describe('writeXlsxFile (edge cases)', function() {
 			{ sheet: 'Data 2', data: [[4, 5, 6]] }
 		]).toBlob()
 	})
+
+	it('should not allow a cell with `formula` but no `type`', async function() {
+		await shouldThrow('`type` missing for `formula`', async () => {
+			await writeXlsxFile(
+				[['Sum', 1, 2], ['Result', { formula: 'SUM(A2,B2)' }]]
+			).toBlob()
+		})
+	})
 })
 
 async function shouldThrow(message, func) {

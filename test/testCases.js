@@ -39,6 +39,7 @@ export const data = [
 		},
 		{
 			value: 'HYPERLINK("https://example.com", "A link")',
+    	// `type: 'Formula'` is deprecated. Use `formula: string` property instead.
 			type: 'Formula'
 		}
 	],
@@ -74,6 +75,7 @@ export const data = [
 		},
 		{
 			value: 'HYPERLINK("https://google.com", "Google.com")',
+    	// `type: 'Formula'` is deprecated. Use `formula: string` property instead.
 			type: 'Formula',
 			indent: 2
 		}
@@ -541,6 +543,20 @@ export default {
 					columns
 				}
 			]
+		]
+	},
+
+	'formula': {
+		args: () => [
+			[['Sum', 1, 2], ['Result', { formula: 'SUM(B1,C1)', value: 3 }]],
+			{ columns }
+		]
+	},
+
+	'formula-no-pre-computed-value': {
+		args: () => [
+			[['Sum', 1, 2], ['Result', { formula: 'SUM(B1,C1)', type: Number }]],
+			{ columns }
 		]
 	},
 

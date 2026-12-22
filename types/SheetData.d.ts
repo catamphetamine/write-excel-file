@@ -13,6 +13,8 @@ type Type =
 	| NumberConstructor
 	| BooleanConstructor
 	| DateConstructor
+	// `type: 'Formula'` is deprecated. Use `formula: string` property instead.
+	// This is because a formula could return a value of any `type`: string, number, boolean.
 	| 'Formula'
 
 // When there's a property whose value is `String` or `Number`, in TypeScript
@@ -21,6 +23,7 @@ type Type =
 // https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
 export type TypeForValue<Value> =
 	Value extends string
+		// `type: 'Formula'` is deprecated. Use `formula: string` property instead.
 		? StringConstructor | 'Formula'
 		: Value extends number
 			? NumberConstructor
@@ -33,6 +36,8 @@ export type TypeForValue<Value> =
 export interface CellProperties extends CellStyleProperties {
 	// Data output format (for numbers or dates or strings).
 	format?: string;
+	// Formula that is used to calculate the cell value.
+	formula?: string;
 }
 
 interface CellValueAndTypeForValueType<Value> {
