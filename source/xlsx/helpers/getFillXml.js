@@ -35,8 +35,19 @@ export default function getFillXml(fill, { conditionalFormatting } = {}) {
 	// `<bgColor rgb="..."/>` same as `<fgColor rgb="..."/>`.
 
 	xml += `<patternFill patternType="${isSolidFill ? 'solid' : fillPatternStyle}">`
-	xml += `<fgColor rgb="${sanitizeAttributeValue(getXlsxColorForHexColor(isSolidFill ? backgroundColor : fillPatternColor))}"/>`
-	xml += `<bgColor ${isSolidFill && !conditionalFormatting ? 'indexed="64"' : 'rgb="' + sanitizeAttributeValue(getXlsxColorForHexColor(backgroundColor)) + '"'}/>`
+	if (isSolidFill) {
+		const colorAttribute = getColorAttribute(backgroundColor || fillPatternColor)
+		xml += `<fgColor ${colorAttribute}/>`
+		xml += `<bgColor ${conditionalFormatting ? colorAttribute : 'indexed="64"'}/>`
+	} else {
+		// When one of the colors is not specified, Excel uses its default color.
+		if (fillPatternColor) {
+			xml += `<fgColor ${getColorAttribute(fillPatternColor)}/>`
+		}
+		if (backgroundColor) {
+			xml += `<bgColor ${getColorAttribute(backgroundColor)}/>`
+		}
+	}
 	xml += '</patternFill>'
 
 	// Close the `<fill>` element.
@@ -44,4 +55,8 @@ export default function getFillXml(fill, { conditionalFormatting } = {}) {
 
 	// Return the XML.
 	return xml
+}
+
+function getColorAttribute(color) {
+	return `rgb="${sanitizeAttributeValue(getXlsxColorForHexColor(color))}"`
 }
