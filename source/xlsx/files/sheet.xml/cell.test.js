@@ -11,6 +11,21 @@ describe('generateCell()', () => {
       .to.throw('Invalid cell type in row 1 colum 1: Unsupported')
   })
 
+  it('should throw if Excel wouldn\'t be able to read the value', () => {
+    for (const number of [NaN, Infinity, -Infinity]) {
+      expect(() => generateCell(0, 1, number, Number))
+        .to.throw(`Invalid cell value in row 1 colum 2: ${number}. Expected a finite number`)
+    }
+
+    expect(() => generateCell(0, 1, new Date('abc'), Date, undefined, 123))
+      .to.throw('Invalid cell value in row 1 colum 2: Invalid Date. Expected a valid Date')
+
+    expect(() => generateCell(0, 1, 'a'.repeat(32768), String, undefined, undefined, () => 0))
+      .to.throw('Text too long (> 32767) in row 1 colum 2')
+    expect(generateCell(0, 1, 'a'.repeat(32767), String, undefined, undefined, () => 0))
+      .to.equal('<c r="B1" t="s"><v>0</v></c>')
+  })
+
   describe('Create a cell of type String', () => {
     it('should create a cell', () => {
       expect(generateCell(0, 0, 'Test', String, undefined, undefined, () => 0)).to.equal(

@@ -118,6 +118,9 @@ function getTypeAttribute(type, formula, useInlineStrings, throwInvalidCellTypeE
   }
 }
 
+// Excel can't open a file that has a longer text in a cell.
+const TEXT_MAX_LENGTH = 32767
+
 function getValueTextContent(type, value, formula, useInlineStrings, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError) {
   const throwInvalidCellValueTypeError = (expected) => {
     throw new Error(`Invalid cell value${getCellCoordinatesInfo()}: ${value}. Expected a ${expected}`)
@@ -132,18 +135,27 @@ function getValueTextContent(type, value, formula, useInlineStrings, findOrCreat
   switch (type) {
     case String:
       if (typeof value === 'string') {
+        if (value.length > TEXT_MAX_LENGTH) {
+          throw new Error(`Text too long (> ${TEXT_MAX_LENGTH})${getCellCoordinatesInfo()}`)
+        }
         return useInlineStrings || formula ? sanitizeTextContent(escapeXString(value)) : findOrCreateSharedString(value)
       }
       throwInvalidCellValueTypeError('string')
 
     case Number:
       if (typeof value === 'number') {
+        if (!isFinite(value)) {
+          throwInvalidCellValueTypeError('finite number')
+        }
         return String(value)
       }
       throwInvalidCellValueTypeError('number')
 
     case Date:
       if (value instanceof Date) {
+        if (isNaN(value.getTime())) {
+          throwInvalidCellValueTypeError('valid Date')
+        }
         // "d" type doesn't seem to work.
         // return value.toISOString()
         return String(convertDateToSerialNumber(value))
