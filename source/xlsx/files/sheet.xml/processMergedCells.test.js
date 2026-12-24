@@ -154,6 +154,53 @@ describe('processMergedCells()', () => {
     }).to.throw('Cell in row 3 column 1')
   })
 
+  it('should support `rowSpan` that goes past the last row of the data', () => {
+    const sheetData = [
+      [
+        { value: '1.1' },
+        { value: '1.2', rowSpan: 3 }
+      ]
+    ]
+
+    expect(processMergedCells(sheetData, [])).to.deep.equal({
+      sheetData,
+      mergedCells: [
+        [
+          [0, 1],
+          [2, 1]
+        ]
+      ]
+    })
+  })
+
+  it('should add the missing rows when a styled cell has `rowSpan` that goes past the last row of the data', () => {
+    const sheetData = [
+      [
+        { value: '1.1', rowSpan: 2, textColor: '#cc0000' }
+      ]
+    ]
+
+    expect(processMergedCells(sheetData, [])).to.deep.equal({
+      sheetData: [
+        [
+          { value: '1.1', rowSpan: 2, textColor: '#cc0000' }
+        ],
+        [
+          { textColor: '#cc0000' }
+        ]
+      ],
+      mergedCells: [
+        [
+          [0, 0],
+          [1, 0]
+        ]
+      ]
+    })
+
+    // Doesn't modify the original data.
+    expect(sheetData.length).to.equal(1)
+  })
+
   it('should copy styles to hidden cells in case of groups of merged cells', () => {
     const sheetData = [
       [

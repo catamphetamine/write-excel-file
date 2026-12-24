@@ -96,6 +96,13 @@ function processSpanningCells(sheetData, rowIndex, columnIndex, columnSpan, rowS
 
 	let i = rowIndex
 	while (i <= rowIndex + (rowSpan - 1)) {
+		// `rowSpan` could go past the last row of the data.
+		if (!sheetData[i]) {
+			if (!cellStyleProperties) {
+				break
+			}
+			sheetData[i] = []
+		}
 		let j = columnIndex
 		while (j <= columnIndex + (columnSpan - 1)) {
 			const cell = sheetData[i][j]
