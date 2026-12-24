@@ -22,7 +22,7 @@ export default {
 				// this feature has to use a `transform()` function instead of an `insert()` function.
 				transform: (xml, sheetOptions, { sheetIndex, sheetId }) => {
 					const { conditionalFormatting } = sheetOptions
-					if (conditionalFormatting) {
+					if (conditionalFormatting && conditionalFormatting.length > 0) {
 						const conditionalFormattingRulesXml = getConditionalFormattingRulesXml(conditionalFormatting)
 						return insertElementMarkupAccordingToOrderOfSiblings(
 							xml,

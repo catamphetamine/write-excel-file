@@ -24,6 +24,12 @@ const getRuleXml = (condition) => {
 }
 
 describe('conditionalFormatting', () => {
+	it('should support an empty list of rules', () => {
+		const files = generateXlsxFileContents(DATA, { conditionalFormatting: [] })
+		expect(files['xl/worksheets/sheet1.xml']).to.not.include('<conditionalFormatting')
+		expect(files['xl/styles.xml']).to.not.include('<dxfs')
+	})
+
 	it('should write a string value as a formula string literal', () => {
 		expect(getRuleXml({ operator: '=', value: 'OK' })).to.include(
 			'<cfRule type="cellIs" operator="equal" dxfId="0" priority="1">' +
