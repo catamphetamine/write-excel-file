@@ -1,3 +1,14 @@
+4.1.24 / 27.12.2026
+==================
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/32) by [Aryan Katiyar](https://github.com/Kelpy2004). It fixes the fallback behavior of `fillPatternColor`/`backgroundColor`.
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/34) by [Aryan Katiyar](https://github.com/Kelpy2004). It adds cell value validation such as the maximum text length, or finiteness of a number, or validity of a date.
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/35) by [Aryan Katiyar](https://github.com/Kelpy2004). It fixes handling of an empty list of conditional formatting rules.
+
+* Merged a [fix](https://github.com/catamphetamine/write-excel-file/pull/33) by [Aryan Katiyar](https://github.com/Kelpy2004). It fixes handling of out-of-bounds `rowSpan`s.
+
 4.1.23 / 22.12.2026
 ==================
 

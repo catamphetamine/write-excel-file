@@ -118,8 +118,8 @@ function getTypeAttribute(type, formula, useInlineStrings, throwInvalidCellTypeE
   }
 }
 
-// Excel can't open a file that has a longer text in a cell.
-const TEXT_MAX_LENGTH = 32767
+// XLSX specification sets a maximum cap on a text cell's value length.
+const TEXT_CELL_VALUE_MAX_LENGTH = 32767
 
 function getValueTextContent(type, value, formula, useInlineStrings, findOrCreateSharedString, getCellCoordinatesInfo, throwInvalidCellTypeError) {
   const throwInvalidCellValueTypeError = (expected) => {
@@ -135,8 +135,8 @@ function getValueTextContent(type, value, formula, useInlineStrings, findOrCreat
   switch (type) {
     case String:
       if (typeof value === 'string') {
-        if (value.length > TEXT_MAX_LENGTH) {
-          throw new Error(`Text too long (> ${TEXT_MAX_LENGTH})${getCellCoordinatesInfo()}`)
+        if (value.length > TEXT_CELL_VALUE_MAX_LENGTH) {
+          throw new Error(`Text too long${getCellCoordinatesInfo()}: ${value}`)
         }
         return useInlineStrings || formula ? sanitizeTextContent(escapeXString(value)) : findOrCreateSharedString(value)
       }

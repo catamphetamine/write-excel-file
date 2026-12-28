@@ -36,9 +36,8 @@ export default function getFillXml(fill, { conditionalFormatting } = {}) {
 
 	xml += `<patternFill patternType="${isSolidFill ? 'solid' : fillPatternStyle}">`
 	if (isSolidFill) {
-		const colorAttribute = getColorAttribute(backgroundColor || fillPatternColor)
-		xml += `<fgColor ${colorAttribute}/>`
-		xml += `<bgColor ${conditionalFormatting ? colorAttribute : 'indexed="64"'}/>`
+		xml += `<fgColor ${getColorAttribute(backgroundColor || fillPatternColor)}/>`
+		xml += `<bgColor ${conditionalFormatting ? getColorAttribute(backgroundColor || fillPatternColor) : 'indexed="64"'}/>`
 	} else {
 		// When one of the colors is not specified, Excel uses its default color.
 		if (fillPatternColor) {

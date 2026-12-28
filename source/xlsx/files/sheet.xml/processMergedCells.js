@@ -90,34 +90,37 @@ export default function processMergedCells(sheetData, features) {
 function processSpanningCells(sheetData, rowIndex, columnIndex, columnSpan, rowSpan, cloneSheetData, features) {
 	const cellStyleProperties = getCellStyleProperties(sheetData[rowIndex][columnIndex], features)
 
-	if (cellStyleProperties) {
-		sheetData = cloneSheetData()
-	}
-
 	let i = rowIndex
 	while (i <= rowIndex + (rowSpan - 1)) {
-		// `rowSpan` could go past the last row of the data.
-		if (!sheetData[i]) {
-			if (!cellStyleProperties) {
-				break
-			}
+		// `rowSpan` could go past the last row of input data.
+		// Any missing rows should be added if the "merged cells" range adds any style.
+		if (cellStyleProperties && !sheetData[i]) {
+			// Clone sheet data to prevent the original input data from being "mutated".
+			sheetData = cloneSheetData()
+			// Add the missing row.
 			sheetData[i] = []
 		}
-		let j = columnIndex
-		while (j <= columnIndex + (columnSpan - 1)) {
-			const cell = sheetData[i][j]
-			if (i > rowIndex || j > columnIndex) {
-				// Validate that all hidden cells are `null` or `undefined`.
-				if (cell !== null && cell !== undefined) {
-					throw new Error(`When a cell has \`columnSpan\` or \`rowSpan\`, any overshadowed cells must be \`null\` or \`undefined\`. Cell in row ${rowIndex + 1} column ${columnIndex + 1} has \`columnSpan\` ${columnSpan} and \`rowSpan\` ${rowSpan}. Cell in row ${i + 1} column ${j + 1} is neither \`null\` nor \`undefined\`: ${JSON.stringify(cell)}`)
+		// `rowSpan` could go past the last row of input data.
+		if (sheetData[i]) {
+			let j = columnIndex
+			while (j <= columnIndex + (columnSpan - 1)) {
+				const cell = sheetData[i][j]
+				if (i > rowIndex || j > columnIndex) {
+					// Validate that all hidden cells are `null` or `undefined`.
+					if (cell !== null && cell !== undefined) {
+						throw new Error(`When a cell has \`columnSpan\` or \`rowSpan\`, any overshadowed cells must be \`null\` or \`undefined\`. Cell in row ${rowIndex + 1} column ${columnIndex + 1} has \`columnSpan\` ${columnSpan} and \`rowSpan\` ${rowSpan}. Cell in row ${i + 1} column ${j + 1} is neither \`null\` nor \`undefined\`: ${JSON.stringify(cell)}`)
+					}
+					// Apply the style from the original cell to this `null` cell.
+					// https://gitlab.com/catamphetamine/write-excel-file/-/issues/43
+					if (cellStyleProperties) {
+						// Clone sheet data to prevent the original input data from being "mutated".
+						sheetData = cloneSheetData()
+						// Apply the cell range's style to this cell.
+						sheetData[i][j] = cellStyleProperties
+					}
 				}
-				// Apply the style from the original cell to this `null` cell.
-				// https://gitlab.com/catamphetamine/write-excel-file/-/issues/43
-				if (cellStyleProperties) {
-					sheetData[i][j] = cellStyleProperties
-				}
+				j++
 			}
-			j++
 		}
 		i++
 	}
