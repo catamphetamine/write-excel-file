@@ -12,7 +12,7 @@ export default function getBorderXml({
 	topBorderStyle,
 	bottomBorderColor,
 	bottomBorderStyle
-}) {
+}, { conditionalFormatting } = {}) {
 	const left = {
 		style: leftBorderStyle || borderStyle,
 		color: leftBorderColor || borderColor
@@ -34,17 +34,24 @@ export default function getBorderXml({
 	}
 
 	let xml = '<border>'
-	xml += getSideBorderXml('left', left)
-	xml += getSideBorderXml('right', right)
-	xml += getSideBorderXml('top', top)
-	xml += getSideBorderXml('bottom', bottom)
-	xml += '<diagonal/>'
+	xml += getSideBorderXml('left', left, { conditionalFormatting })
+	xml += getSideBorderXml('right', right, { conditionalFormatting })
+	xml += getSideBorderXml('top', top, { conditionalFormatting })
+	xml += getSideBorderXml('bottom', bottom, { conditionalFormatting })
+	if (!conditionalFormatting) {
+		xml += '<diagonal/>'
+	}
 	xml += '</border>'
 
 	return xml
 }
 
-function getSideBorderXml(side, { style, color }) {
+function getSideBorderXml(side, { style, color }, { conditionalFormatting }) {
+	// In case of "conditional formatting", an empty element would remove
+	// the border that the matching cells already have on that side.
+	if (conditionalFormatting && !style && !color) {
+		return ''
+	}
 	if (color && !style) {
 		style = 'thin'
 	}

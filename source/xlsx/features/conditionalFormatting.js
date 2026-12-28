@@ -278,7 +278,7 @@ function getConditionalFormattingStylesXml(conditionalFormattingRulesForSheets) 
 					if (typeof fontSize === 'number') {
 						throw new Error('Conditional formatting: `fontSize` not allowed')
 					}
-					xml += getFontXml(font)
+					xml += getFontXml(font, { conditionalFormatting: true })
 				}
 
 				const fill = {
@@ -305,7 +305,7 @@ function getConditionalFormattingStylesXml(conditionalFormattingRulesForSheets) 
 				}
 
 				if (hasBorder(border)) {
-					xml += getBorderXml(border)
+					xml += getBorderXml(border, { conditionalFormatting: true })
 				}
 
 				xml += '</dxf>'
