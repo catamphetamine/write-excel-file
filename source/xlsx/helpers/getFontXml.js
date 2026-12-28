@@ -3,7 +3,7 @@ import escapeXString from '../../xml/escapeXString.js'
 
 import getXlsxColorForHexColor from './getXlsxColorForHexColor.js'
 
-export default function getFontXml(font, { isDefaultGenericFont } = {}) {
+export default function getFontXml(font, { isDefaultGenericFont, conditionalFormatting } = {}) {
 	const {
 		fontFamily,
 		fontSize,
@@ -80,7 +80,10 @@ export default function getFontXml(font, { isDefaultGenericFont } = {}) {
 	// Apply `textColor`
 	if (textColor) {
 		xml += `<color rgb="${sanitizeAttributeValue(getXlsxColorForHexColor(textColor))}"/>`
-	} else {
+	} else if (!conditionalFormatting) {
+		// In case of "conditional formatting", the default color is not written
+		// because it would override the text color of the matching cells.
+		//
 		// In XLSX files, `theme="1"` for font color typically refers to the first color
 		// in the document's theme palette, which is usually "light-1" (white or very light grey)
 		// or "dark-1" (black or very dark grey) depending on the background theme,

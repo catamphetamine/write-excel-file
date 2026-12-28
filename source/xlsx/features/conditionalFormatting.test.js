@@ -9,18 +9,26 @@ const DATA = [
 	['OK']
 ]
 
-const getRuleXml = (condition) => {
-	const files = generateXlsxFileContents(DATA, {
+const generateFiles = (condition, style) => {
+	return generateXlsxFileContents(DATA, {
 		conditionalFormatting: [{
 			cellRange: {
 				from: { row: 2, column: 1 },
 				to: { row: 3, column: 1 }
 			},
 			condition,
-			style: { backgroundColor: '#ffcccc' }
+			style
 		}]
 	})
-	return files['xl/worksheets/sheet1.xml']
+}
+
+const getRuleXml = (condition) => {
+	return generateFiles(condition, { backgroundColor: '#ffcccc' })['xl/worksheets/sheet1.xml']
+}
+
+const getRuleStyleXml = (style) => {
+	const stylesXml = generateFiles({ operator: '=', value: 'OK' }, style)['xl/styles.xml']
+	return stylesXml.slice(stylesXml.indexOf('<dxf>'), stylesXml.indexOf('</dxfs>'))
 }
 
 describe('conditionalFormatting', () => {
@@ -71,6 +79,17 @@ describe('conditionalFormatting', () => {
 		})).to.include(
 			'<formula>46037</formula>' +
 			'<formula>46037.5</formula>'
+		)
+	})
+
+	it('should not override the text color of a cell when a rule does not specify it', () => {
+		expect(getRuleStyleXml({ fontWeight: 'bold' })).to.include('<b/>').and.not.include('<color')
+		expect(getRuleStyleXml({ textColor: '#cc0000' })).to.include('<color rgb="FFCC0000"/>')
+	})
+
+	it('should not remove the borders of a cell that a rule does not specify', () => {
+		expect(getRuleStyleXml({ topBorderColor: '#cc0000' })).to.equal(
+			'<dxf><border><top style="thin"><color rgb="FFCC0000"/></top></border></dxf>'
 		)
 	})
 })
