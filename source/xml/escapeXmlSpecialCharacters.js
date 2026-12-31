@@ -1,3 +1,5 @@
+const SPECIAL_CHARACTER = /[&<>'"]/
+
 /**
  * Escapes a string for including it in XML markup: replaces ">" with "&gt;", etc.
  * https://en.wikipedia.org/wiki/Character_encodings_in_HTML#HTML_character_references
@@ -6,6 +8,11 @@
  * @return {string}
  */
 export default function escapeXmlSpecialCharacters(string, { isAttributeValue }) {
+	// Most strings don't have any special characters.
+	if (!SPECIAL_CHARACTER.test(string)) {
+		return string
+	}
+
 	// By default, "&", "<" and ">" characters should be escaped:
 	//
 	// The ampersand character (&) and the left angle bracket (<) must not appear
