@@ -1,5 +1,7 @@
 import removeInvalidXmlCharacters from './removeInvalidXmlCharacters.js'
 
+const VALID_ATTRIBUTE_NAME = /^[a-zA-Z_][a-zA-Z_0-9-.:]*$/
+
 /**
  * Removes invalid characters and escapes "speciaL" characters in an XML attribute's name.
  * @param {string} attributeName
@@ -8,6 +10,9 @@ import removeInvalidXmlCharacters from './removeInvalidXmlCharacters.js'
 export default function sanitizeAttributeName(attributeName) {
 	if (typeof attributeName !== 'string') {
 		throw new TypeError('Argument must be a string')
+	}
+	if (VALID_ATTRIBUTE_NAME.test(attributeName)) {
+		return attributeName
 	}
 	// Remove characters that're invalid in XML.
 	attributeName = removeInvalidXmlCharacters(attributeName)

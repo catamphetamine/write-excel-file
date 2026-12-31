@@ -34,4 +34,13 @@ describe('xml/removeInvalidXmlCharacters', () => {
 		expect(removeInvalidXmlCharacters('a􏿿b')).to.equal('ab')
 		expect(removeInvalidXmlCharacters('a􏿿')).to.equal('a')
 	})
+
+	it('should remove a single invalid or discouraged character and keep its neighbors', () => {
+		for (const character of ['\0', '\x08', '\x0B', '\x0C', '\x0E', '\x1F', '\x7F', '\x84', '\x86', '\x9F', '\uFDD0', '\uFDEF', '\uFFFD', '\uFFFF', '\u{1FFFE}', '\u{10FFFF}']) {
+			expect(removeInvalidXmlCharacters('a' + character + 'b')).to.equal('ab')
+		}
+		for (const character of ['\t', '\n', '\r', ' ', '~', '\x85', '\xA0', '\uD7FF', '\uE000', '\uFDCF', '\uFDF0', '\uFFFC']) {
+			expect(removeInvalidXmlCharacters('a' + character + 'b')).to.equal('a' + character + 'b')
+		}
+	})
 })

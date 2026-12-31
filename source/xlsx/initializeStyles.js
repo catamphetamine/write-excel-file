@@ -70,6 +70,13 @@ export default function initializeStyles(defaultFont) {
   // Adds a new style if it doesn't exist yet.
   // If it already exists, just reuses the existing one.
   function findOrCreateCellStyle(cellStyle) {
+    const styleKey = getKey(cellStyle)
+
+    // Look for an existing style.
+    if (stylesIndex[styleKey] !== undefined) {
+      return stylesIndex[styleKey]
+    }
+
     const {
       format,
       align,
@@ -143,8 +150,6 @@ export default function initializeStyles(defaultFont) {
     const borderKey = getKey(border)
     // const alignmentKey = getKey(alignment)
 
-    const styleKey = getKey(cellStyle)
-
     // Returns style ID.
     const addStyle = () => {
       // Get format ID.
@@ -217,11 +222,6 @@ export default function initializeStyles(defaultFont) {
       })
 
       return styleId
-    }
-
-    // Look for an existing style.
-    if (stylesIndex[styleKey] !== undefined) {
-      return stylesIndex[styleKey]
     }
 
     // Create new style if doesn't exist.
