@@ -3,6 +3,7 @@
 // Sheet name shouldn't exceed 31 characters.
 // Sheet name shouldn't contain any of the following characters: []/\:*?
 // Sheet name shouldn't start or end with an apostrophe.
+// Sheet name shouldn't be "History" (a reserved word in Excel).
 // Sheet names should be unique, ignoring case.
 
 export default function validateSheetNames(sheetNames) {
@@ -27,6 +28,9 @@ function validateSheetName(sheetName) {
 	}
 	if (sheetName[0] === '\'' || sheetName[sheetName.length - 1] === '\'') {
 		throw new Error(`Sheet name starts or ends with an apostrophe: "${sheetName}"`)
+	}
+	if (sheetName.toLowerCase() === 'history') {
+		throw new Error(`Sheet name is a reserved word in Excel: "${sheetName}"`)
 	}
 }
 
