@@ -54,6 +54,18 @@ describe('writeXlsxFile (edge cases)', function() {
 		await writeXlsxFile([[1, 2, 3]], { sheet: "Bob's" }).toBlob()
 	})
 
+	it('should not allow a sheet named "History"', async function() {
+		// "History" is a reserved word in Excel.
+		// https://support.microsoft.com/en-US/Excel/rename-a-worksheet
+		for (const sheet of ['History', 'history', 'HISTORY']) {
+			await shouldThrow('reserved word', async () => {
+				await writeXlsxFile([[1, 2, 3]], { sheet }).toBlob()
+			})
+		}
+		// A name that merely contains the word is fine.
+		await writeXlsxFile([[1, 2, 3]], { sheet: 'Order history' }).toBlob()
+	})
+
 	it('should not allow duplicate sheet names, ignoring case', async function() {
 		// Excel can't open a file with two sheets named "Data" and "data".
 		for (const [sheet1, sheet2] of [['Data', 'Data'], ['Data', 'data'], ['Ä', 'ä'], [undefined, 'Sheet1']]) {
