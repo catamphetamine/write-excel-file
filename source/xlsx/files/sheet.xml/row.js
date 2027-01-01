@@ -125,7 +125,8 @@ function getCellXml(
 	// Validate `format` property.
 	if (format) {
 		const getCellCoordinatesInfo = () => ` in row ${rowIndex + 1} column ${index + 1}`
-		if (type !== Date && type !== Number && type !== String && type !== 'Formula') {
+		// When a cell is empty and has no `type`, its `type` is unknown, so there's nothing to validate.
+		if (type !== undefined && type !== Date && type !== Number && type !== String && type !== 'Formula') {
 			throw new Error(`\`format\` not supported for cell${getCellCoordinatesInfo()}`) // \`format\` is only supported for cell \`type\` of \`Date\`, \`Number\`, \`String\` or \`"Formula"\`
 		}
 		if (type === String && format !== '@') {

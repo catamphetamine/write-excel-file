@@ -77,6 +77,16 @@ describe('writeXlsxFile (edge cases)', function() {
 			).toBlob()
 		})
 	})
+
+	it('should allow a cell with `format` but no `value` and no `type`', async function() {
+		for (const value of [null, undefined, '']) {
+			await writeXlsxFile([[{ value, format: '0.00' }]]).toBlob()
+		}
+		// `format` is still not supported for a `Boolean` cell.
+		await shouldThrow('`format` not supported', async () => {
+			await writeXlsxFile([[{ value: true, format: '0.00' }]]).toBlob()
+		})
+	})
 })
 
 async function shouldThrow(message, func) {
